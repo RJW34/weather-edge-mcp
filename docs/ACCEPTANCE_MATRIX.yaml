@@ -1,0 +1,81 @@
+version: 2
+repository: RJW34/weather-edge-mcp
+criteria:
+- id: AC-001
+  title: Evidence closes resolve the exact frozen audit risk and gap
+  state_required: validated_local
+  gap_ids:
+  - GAP-AUDIT-RISK
+  audit_requirement_refs:
+  - id: AUDREQ-64a8dd5dca3f06dd48604bcefa4c38d4572f2d9a0ed0c44333103f62a80fd469
+    kind: risk_gap
+    requirement_sha256: 2f06fcf4e0c631fb84ef24d4aaffb2a82903f4155195dee6c8ababd0c5e002a0
+  closure_kind: work_package
+  work_packages:
+  - WP-AUDIT-RISK
+  decision_ids: []
+  blocker_ids: []
+  evidence_required:
+  - type: validation_receipt
+    description: A content-bound result records commands, outcomes, changed paths, revision, and recovery
+      evidence.
+  human_approval_required: true
+  status: unmet
+  result_receipts: []
+- id: AC-002
+  title: Evidence closes execute the exact frozen recommended next step
+  state_required: validated_local
+  gap_ids:
+  - GAP-AUDIT-NEXT
+  audit_requirement_refs:
+  - id: AUDREQ-f6f971b047fa08a171f2b503961a003c0309c4775bbad4992095d93dfb8b5746
+    kind: next_step
+    requirement_sha256: 8d8cc7d6df8fe389d898c713511e57c2a89b1c7d0aac37527bfbb0dc124089e8
+  closure_kind: work_package
+  work_packages:
+  - WP-AUDIT-NEXT
+  decision_ids: []
+  blocker_ids: []
+  evidence_required:
+  - type: validation_receipt
+    description: A content-bound result records commands, outcomes, changed paths, revision, and recovery
+      evidence.
+  human_approval_required: true
+  status: unmet
+  result_receipts: []
+- id: AC-003
+  title: Evidence closes establish complete correctness and recovery evidence
+  state_required: validated_local
+  gap_ids:
+  - GAP-QUALITY-EVIDENCE
+  audit_requirement_refs: []
+  closure_kind: work_package
+  work_packages:
+  - WP-QUALITY-EVIDENCE
+  decision_ids: []
+  blocker_ids: []
+  evidence_required:
+  - type: validation_receipt
+    description: A content-bound result records commands, outcomes, changed paths, revision, and recovery
+      evidence.
+  human_approval_required: true
+  status: unmet
+  result_receipts: []
+- id: AC-004
+  title: Evidence closes prove packaging and environment acceptance
+  state_required: validated_environment
+  gap_ids:
+  - GAP-ENVIRONMENT-PROOF
+  audit_requirement_refs: []
+  closure_kind: work_package
+  work_packages:
+  - WP-ENVIRONMENT-PROOF
+  decision_ids: []
+  blocker_ids: []
+  evidence_required:
+  - type: validation_receipt
+    description: A content-bound result records commands, outcomes, changed paths, revision, and recovery
+      evidence.
+  human_approval_required: true
+  status: unmet
+  result_receipts: []

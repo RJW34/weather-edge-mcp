@@ -1,0 +1,312 @@
+version: 2
+repository: RJW34/weather-edge-mcp
+packages:
+- id: WP-AUDIT-RISK
+  title: Resolve the frozen audit risk and gap
+  status: decision_required
+  complexity: large
+  risk_level: high
+  objective: Calibration, settlement reconciliation, stale feeds, fee/slippage effects, and paid-route
+    security/provenance.
+  rationale: The exact frozen risk field must not disappear into a prose summary.
+  audit_requirement_refs:
+  - id: AUDREQ-64a8dd5dca3f06dd48604bcefa4c38d4572f2d9a0ed0c44333103f62a80fd469
+    kind: risk_gap
+    requirement_sha256: 2f06fcf4e0c631fb84ef24d4aaffb2a82903f4155195dee6c8ababd0c5e002a0
+  dependencies: []
+  blockers:
+  - Canonical Phase 2 classification and package intake remain human-gated.
+  allowed_paths:
+  - docs/**
+  - src/**
+  - tests/**
+  out_of_scope:
+  - Unrelated repositories, held systems, external publication, live operation, and destructive changes
+  machine_classes:
+  - portfolio-development
+  exclusive_resources: []
+  permission_profile: workspace_write
+  required_actions:
+  - action: work_package.execute
+    phase: package_start
+    materialization: phase5
+  - action: workspace.write
+    phase: implementation
+    materialization: effect_time
+  secret_requirements: []
+  network_requirements: []
+  retry_policy:
+    max_attempts: 1
+    timeout_seconds: 3600
+    backoff: none
+  base:
+    branch: master
+    sha: PIN_AT_DISPATCH
+  execution:
+    branch_pattern: work/wp-audit-risk-weather-edge-mcp
+    branch_name: work/wp-audit-risk-weather-edge-mcp
+    worktree_name: weather-edge-mcp-WP-AUDIT-RISK
+    worktree_strategy: required
+    single_writer_lease: true
+  implementation_steps:
+  - Reconfirm repository authority, exact base revision, scope, and applicable safety boundaries.
+  - Implement only the bounded objective while preserving unrelated work and compatibility contracts.
+  - Run the repository-authoritative focused checks plus the declared portfolio validation.
+  - Record evidence, rollback instructions, remaining blockers, and the exact resulting revision.
+  acceptance_criteria:
+  - The bound risk is closed with focused validation, recovery evidence, and no unexplained regression.
+  validation_commands:
+  - command: git diff --check
+    environment: isolated repository worktree
+    expected: The bounded diff has no whitespace or patch-integrity errors.
+  evidence_artifacts:
+  - type: validation_log
+    path: artifacts/WP-AUDIT-RISK/validation.txt
+  - type: change_manifest
+    path: artifacts/WP-AUDIT-RISK/changes.yaml
+  rollback:
+    strategy: Revert only the bounded package commit and restore the exact pre-package base revision.
+    validation: Re-run the pre-change checks and verify that declared state and data are restored.
+    restore_reference: 0815540a8e195f7d9fbcdaf6df4ae7be97eaa7c0
+  human_gates:
+  - decision_id: PORTFOLIO-weather-edge-mcp-WP-AUDIT-RISK
+    required_approver:
+      role: owner
+      principal_id: RJW34-owner
+  safe_parallel_group: weather-edge-mcp-exclusive
+  executor_prompt: docs/executor-prompts/WP-AUDIT-RISK.md
+  stop_conditions:
+  - The base revision, repository identity, or writer lease differs from the dispatch record.
+  - Required work escapes allowed paths or touches a held, secret-bearing, or external-effect surface.
+  - Validation, rollback, or evidence requirements cannot be completed without broader authority.
+- id: WP-AUDIT-NEXT
+  title: Execute the frozen audit recommendation
+  status: decision_required
+  complexity: large
+  risk_level: high
+  objective: Add out-of-sample Brier/log-loss tracking, settlement-source reconciliation, stale-data fail-closed
+    gates, fee/slippage modeling, signal timestamps/uncertainty, and release/security CI.
+  rationale: The audit recommendation requires one scoped implementation and evidence route.
+  audit_requirement_refs:
+  - id: AUDREQ-f6f971b047fa08a171f2b503961a003c0309c4775bbad4992095d93dfb8b5746
+    kind: next_step
+    requirement_sha256: 8d8cc7d6df8fe389d898c713511e57c2a89b1c7d0aac37527bfbb0dc124089e8
+  dependencies: []
+  blockers:
+  - Canonical Phase 2 classification and package intake remain human-gated.
+  allowed_paths:
+  - docs/**
+  - src/**
+  - tests/**
+  out_of_scope:
+  - Unrelated repositories, held systems, external publication, live operation, and destructive changes
+  machine_classes:
+  - portfolio-development
+  exclusive_resources: []
+  permission_profile: workspace_write
+  required_actions:
+  - action: work_package.execute
+    phase: package_start
+    materialization: phase5
+  - action: workspace.write
+    phase: implementation
+    materialization: effect_time
+  secret_requirements: []
+  network_requirements: []
+  retry_policy:
+    max_attempts: 1
+    timeout_seconds: 3600
+    backoff: none
+  base:
+    branch: master
+    sha: PIN_AT_DISPATCH
+  execution:
+    branch_pattern: work/wp-audit-next-weather-edge-mcp
+    branch_name: work/wp-audit-next-weather-edge-mcp
+    worktree_name: weather-edge-mcp-WP-AUDIT-NEXT
+    worktree_strategy: required
+    single_writer_lease: true
+  implementation_steps:
+  - Reconfirm repository authority, exact base revision, scope, and applicable safety boundaries.
+  - Implement only the bounded objective while preserving unrelated work and compatibility contracts.
+  - Run the repository-authoritative focused checks plus the declared portfolio validation.
+  - Record evidence, rollback instructions, remaining blockers, and the exact resulting revision.
+  acceptance_criteria:
+  - The exact recommended next step is implemented or explicitly stopped at a named gate with evidence.
+  validation_commands:
+  - command: git diff --check
+    environment: isolated repository worktree
+    expected: The bounded diff has no whitespace or patch-integrity errors.
+  evidence_artifacts:
+  - type: validation_log
+    path: artifacts/WP-AUDIT-NEXT/validation.txt
+  - type: change_manifest
+    path: artifacts/WP-AUDIT-NEXT/changes.yaml
+  rollback:
+    strategy: Revert only the bounded package commit and restore the exact pre-package base revision.
+    validation: Re-run the pre-change checks and verify that declared state and data are restored.
+    restore_reference: 0815540a8e195f7d9fbcdaf6df4ae7be97eaa7c0
+  human_gates:
+  - decision_id: PORTFOLIO-weather-edge-mcp-WP-AUDIT-NEXT
+    required_approver:
+      role: owner
+      principal_id: RJW34-owner
+  safe_parallel_group: weather-edge-mcp-exclusive
+  executor_prompt: docs/executor-prompts/WP-AUDIT-NEXT.md
+  stop_conditions:
+  - The base revision, repository identity, or writer lease differs from the dispatch record.
+  - Required work escapes allowed paths or touches a held, secret-bearing, or external-effect surface.
+  - Validation, rollback, or evidence requirements cannot be completed without broader authority.
+- id: WP-QUALITY-EVIDENCE
+  title: Close correctness, security, data, and recovery evidence
+  status: decision_required
+  complexity: large
+  risk_level: high
+  objective: Establish focused tests and proof for correctness, dependency, privacy, data, failure, and
+    recovery boundaries applicable to this repository.
+  rationale: Static structure alone cannot prove safety, reliability, or reproducibility.
+  audit_requirement_refs: []
+  dependencies: []
+  blockers:
+  - Canonical Phase 2 classification and package intake remain human-gated.
+  allowed_paths:
+  - docs/**
+  - src/**
+  - tests/**
+  out_of_scope:
+  - Unrelated repositories, held systems, external publication, live operation, and destructive changes
+  machine_classes:
+  - portfolio-development
+  exclusive_resources: []
+  permission_profile: workspace_write
+  required_actions:
+  - action: work_package.execute
+    phase: package_start
+    materialization: phase5
+  - action: workspace.write
+    phase: implementation
+    materialization: effect_time
+  secret_requirements: []
+  network_requirements: []
+  retry_policy:
+    max_attempts: 1
+    timeout_seconds: 3600
+    backoff: none
+  base:
+    branch: master
+    sha: PIN_AT_DISPATCH
+  execution:
+    branch_pattern: work/wp-quality-evidence-weather-edge-mcp
+    branch_name: work/wp-quality-evidence-weather-edge-mcp
+    worktree_name: weather-edge-mcp-WP-QUALITY-EVIDENCE
+    worktree_strategy: required
+    single_writer_lease: true
+  implementation_steps:
+  - Reconfirm repository authority, exact base revision, scope, and applicable safety boundaries.
+  - Implement only the bounded objective while preserving unrelated work and compatibility contracts.
+  - Run the repository-authoritative focused checks plus the declared portfolio validation.
+  - Record evidence, rollback instructions, remaining blockers, and the exact resulting revision.
+  acceptance_criteria:
+  - Applicable correctness, security, data, dependency, failure, and recovery checks produce reproducible
+    receipts.
+  validation_commands:
+  - command: git diff --check
+    environment: isolated repository worktree
+    expected: The bounded diff has no whitespace or patch-integrity errors.
+  evidence_artifacts:
+  - type: validation_log
+    path: artifacts/WP-QUALITY-EVIDENCE/validation.txt
+  - type: change_manifest
+    path: artifacts/WP-QUALITY-EVIDENCE/changes.yaml
+  rollback:
+    strategy: Revert only the bounded package commit and restore the exact pre-package base revision.
+    validation: Re-run the pre-change checks and verify that declared state and data are restored.
+    restore_reference: 0815540a8e195f7d9fbcdaf6df4ae7be97eaa7c0
+  human_gates:
+  - decision_id: PORTFOLIO-weather-edge-mcp-WP-QUALITY-EVIDENCE
+    required_approver:
+      role: owner
+      principal_id: RJW34-owner
+  safe_parallel_group: weather-edge-mcp-exclusive
+  executor_prompt: docs/executor-prompts/WP-QUALITY-EVIDENCE.md
+  stop_conditions:
+  - The base revision, repository identity, or writer lease differs from the dispatch record.
+  - Required work escapes allowed paths or touches a held, secret-bearing, or external-effect surface.
+  - Validation, rollback, or evidence requirements cannot be completed without broader authority.
+- id: WP-ENVIRONMENT-PROOF
+  title: Prove packaging and authorized environment acceptance
+  status: decision_required
+  complexity: large
+  risk_level: high
+  objective: Validate build, packaging, documentation, accessibility, rollback, and environment behavior
+    without performing an unauthorized external effect.
+  rationale: A local implementation claim does not establish release readiness or observed operation.
+  audit_requirement_refs: []
+  dependencies: []
+  blockers:
+  - Canonical Phase 2 classification and package intake remain human-gated.
+  allowed_paths:
+  - docs/**
+  - scripts/**
+  - tests/**
+  - .github/**
+  out_of_scope:
+  - Unrelated repositories, held systems, external publication, live operation, and destructive changes
+  machine_classes:
+  - portfolio-development
+  exclusive_resources: []
+  permission_profile: workspace_write
+  required_actions:
+  - action: work_package.execute
+    phase: package_start
+    materialization: phase5
+  - action: workspace.write
+    phase: implementation
+    materialization: effect_time
+  secret_requirements: []
+  network_requirements: []
+  retry_policy:
+    max_attempts: 1
+    timeout_seconds: 3600
+    backoff: none
+  base:
+    branch: master
+    sha: PIN_AT_DISPATCH
+  execution:
+    branch_pattern: work/wp-environment-proof-weather-edge-mcp
+    branch_name: work/wp-environment-proof-weather-edge-mcp
+    worktree_name: weather-edge-mcp-WP-ENVIRONMENT-PROOF
+    worktree_strategy: required
+    single_writer_lease: true
+  implementation_steps:
+  - Reconfirm repository authority, exact base revision, scope, and applicable safety boundaries.
+  - Implement only the bounded objective while preserving unrelated work and compatibility contracts.
+  - Run the repository-authoritative focused checks plus the declared portfolio validation.
+  - Record evidence, rollback instructions, remaining blockers, and the exact resulting revision.
+  acceptance_criteria:
+  - Required packaging and environment checks pass, rollback is demonstrated, and any human acceptance
+    is recorded separately.
+  validation_commands:
+  - command: git diff --check
+    environment: isolated repository worktree
+    expected: The bounded diff has no whitespace or patch-integrity errors.
+  evidence_artifacts:
+  - type: validation_log
+    path: artifacts/WP-ENVIRONMENT-PROOF/validation.txt
+  - type: change_manifest
+    path: artifacts/WP-ENVIRONMENT-PROOF/changes.yaml
+  rollback:
+    strategy: Revert only the bounded package commit and restore the exact pre-package base revision.
+    validation: Re-run the pre-change checks and verify that declared state and data are restored.
+    restore_reference: 0815540a8e195f7d9fbcdaf6df4ae7be97eaa7c0
+  human_gates:
+  - decision_id: PORTFOLIO-weather-edge-mcp-WP-ENVIRONMENT-PROOF
+    required_approver:
+      role: owner
+      principal_id: RJW34-owner
+  safe_parallel_group: weather-edge-mcp-exclusive
+  executor_prompt: docs/executor-prompts/WP-ENVIRONMENT-PROOF.md
+  stop_conditions:
+  - The base revision, repository identity, or writer lease differs from the dispatch record.
+  - Required work escapes allowed paths or touches a held, secret-bearing, or external-effect surface.
+  - Validation, rollback, or evidence requirements cannot be completed without broader authority.

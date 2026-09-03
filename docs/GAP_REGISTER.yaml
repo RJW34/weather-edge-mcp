@@ -1,0 +1,88 @@
+version: 2
+repository: RJW34/weather-edge-mcp
+observed_at: '2026-09-03T19:46:38Z'
+audit_binding_sha256: b0db76e3e76c917e0846c32abd6aa4936a185f3c1b5446f18393151d60da2a29
+gaps:
+- id: GAP-AUDIT-RISK
+  category: audit
+  title: Resolve the exact frozen audit risk and gap
+  audit_requirement_refs:
+  - id: AUDREQ-64a8dd5dca3f06dd48604bcefa4c38d4572f2d9a0ed0c44333103f62a80fd469
+    kind: risk_gap
+    requirement_sha256: 2f06fcf4e0c631fb84ef24d4aaffb2a82903f4155195dee6c8ababd0c5e002a0
+  evidence:
+  - kind: observed_local
+    observed_at: '2026-09-03T19:46:38Z'
+    path: AGENTS.md
+    command: null
+    sha256: d88a2c12b4b5b37c8d0cc6f5df2f7c235bc268f0109e099e922a5e6cd441501e
+    note: The committed instructions bind the packet safety and execution boundary.
+  impact: The audit risk could otherwise remain unowned or be lost during future execution.
+  disposition: work_package
+  work_package_ids:
+  - WP-AUDIT-RISK
+  decision_id: null
+  blocker: null
+  confidence: high
+  status: open
+- id: GAP-AUDIT-NEXT
+  category: audit
+  title: Execute the exact frozen recommended next step
+  audit_requirement_refs:
+  - id: AUDREQ-f6f971b047fa08a171f2b503961a003c0309c4775bbad4992095d93dfb8b5746
+    kind: next_step
+    requirement_sha256: 8d8cc7d6df8fe389d898c713511e57c2a89b1c7d0aac37527bfbb0dc124089e8
+  evidence:
+  - kind: observed_local
+    observed_at: '2026-09-03T19:46:38Z'
+    path: AGENTS.md
+    command: null
+    sha256: d88a2c12b4b5b37c8d0cc6f5df2f7c235bc268f0109e099e922a5e6cd441501e
+    note: The committed instructions bind the packet safety and execution boundary.
+  impact: The audit recommendation could otherwise remain a vague or unverified intention.
+  disposition: work_package
+  work_package_ids:
+  - WP-AUDIT-NEXT
+  decision_id: null
+  blocker: null
+  confidence: high
+  status: open
+- id: GAP-QUALITY-EVIDENCE
+  category: quality
+  title: Establish complete correctness and recovery evidence
+  audit_requirement_refs: []
+  evidence:
+  - kind: observed_local
+    observed_at: '2026-09-03T19:46:38Z'
+    path: AGENTS.md
+    command: null
+    sha256: d88a2c12b4b5b37c8d0cc6f5df2f7c235bc268f0109e099e922a5e6cd441501e
+    note: The committed instructions bind the packet safety and execution boundary.
+  impact: Untested correctness, security, data, dependency, or recovery behavior can invalidate completion
+    claims.
+  disposition: work_package
+  work_package_ids:
+  - WP-QUALITY-EVIDENCE
+  decision_id: null
+  blocker: null
+  confidence: unknown
+  status: open
+- id: GAP-ENVIRONMENT-PROOF
+  category: operations
+  title: Prove packaging and environment acceptance
+  audit_requirement_refs: []
+  evidence:
+  - kind: observed_local
+    observed_at: '2026-09-03T19:46:38Z'
+    path: AGENTS.md
+    command: null
+    sha256: d88a2c12b4b5b37c8d0cc6f5df2f7c235bc268f0109e099e922a5e6cd441501e
+    note: The committed instructions bind the packet safety and execution boundary.
+  impact: Local source presence cannot prove packaging, rollback, release readiness, or observed operation.
+  disposition: work_package
+  work_package_ids:
+  - WP-ENVIRONMENT-PROOF
+  decision_id: null
+  blocker: null
+  confidence: unknown
+  status: open

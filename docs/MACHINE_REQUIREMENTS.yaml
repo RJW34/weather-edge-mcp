@@ -1,0 +1,14 @@
+version: 1
+repository: RJW34/weather-edge-mcp
+machine_classes:
+- id: portfolio-development
+  os: platform_independent
+  architecture: any
+  required_tools:
+  - git
+  optional_tools: []
+  hardware: {}
+  exclusive_resources: []
+  network_requirements: []
+  local_secret_names: []
+  forbidden_secret_export: true

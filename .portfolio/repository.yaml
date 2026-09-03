@@ -1,0 +1,108 @@
+version: 2
+repository:
+  id: RJW34/weather-edge-mcp
+  name: weather-edge-mcp
+  family: Finance / research
+  purpose: 'Evidence-bound completion planning for the frozen audit assessment: Research / Productizing'
+local:
+  canonical_path: weather-edge-mcp
+  alternate_clones: []
+  dirty: null
+  tracked_changes: null
+  untracked_count: null
+  ignored_count: null
+  worktrees: null
+  stashes: []
+  nested_repositories: null
+  submodules: []
+  lfs_status: unknown
+remote:
+  github: https://github.com/RJW34/weather-edge-mcp
+  remote_names:
+  - origin
+  visibility: public
+  archived: false
+  fork: false
+  upstream: null
+  open_pull_requests: []
+  open_issues: null
+git:
+  current_branch: portfolio/rectification-20260903
+  head_sha: 0815540a8e195f7d9fbcdaf6df4ae7be97eaa7c0
+  remote_default_branch: master
+  desired_canonical_branch: master
+  ahead: null
+  behind: null
+  local_only_commits: []
+  local_only_branches: []
+  remote_only_branches: []
+  tags: []
+authority:
+  instruction_files:
+  - AGENTS.md
+  current_truth_files:
+  - docs/CURRENT_TRUTH.md
+  source_authority_files:
+  - docs/SOURCE_AUTHORITY.md
+  contradictions: []
+commands:
+  build: []
+  test:
+  - git diff --check
+  run: []
+hygiene:
+  generated_paths: []
+  large_files: []
+  sensitive_name_candidates: []
+runtime_evidence: []
+portfolio:
+  disposition: owner_decision_required
+  canonical_target: null
+  priority: P1
+  rectification_state: packet_prepared_local_not_published
+  audit_binding:
+    contract: rjw34-audit-requirement-binding/v1
+    hash_contract: utf8-canonical-json-line/v1
+    source_path: audit/RJW34_GitHub_Portfolio_Audit_2026-09-01.csv
+    audit_sha256: e0c43879f77f9f17dfd0b3f7efcee9e89877b1a299e3afd33b117f97e3bdd376
+    repository: RJW34/weather-edge-mcp
+    row_sha256: d7a1326f7d21e9ad42e2914fda6b0fd987987b396d962e3e4a69e0b0084705a1
+    requirement_set_sha256: 2b712706164c5a2c22f1aa8f9c8a891269256720750e855d009e12d8d20b03b5
+    requirements:
+    - id: AUDREQ-64a8dd5dca3f06dd48604bcefa4c38d4572f2d9a0ed0c44333103f62a80fd469
+      kind: risk_gap
+      requirement_sha256: 2f06fcf4e0c631fb84ef24d4aaffb2a82903f4155195dee6c8ababd0c5e002a0
+      source_column: Primary risks / gaps
+      source_text: Calibration, settlement reconciliation, stale feeds, fee/slippage effects, and paid-route
+        security/provenance.
+    - id: AUDREQ-a20dd50f101badc11aab6ee39c48064572a15a61d2a632e5a35f1f5b7a661142
+      kind: portfolio_action
+      requirement_sha256: 47f6982cad091468516f6a109896bd57ff968a5603659741fdb871c1f6f5173c
+      source_column: Portfolio action
+      source_text: Keep / research
+    - id: AUDREQ-f6f971b047fa08a171f2b503961a003c0309c4775bbad4992095d93dfb8b5746
+      kind: next_step
+      requirement_sha256: 8d8cc7d6df8fe389d898c713511e57c2a89b1c7d0aac37527bfbb0dc124089e8
+      source_column: Recommended next steps
+      source_text: Add out-of-sample Brier/log-loss tracking, settlement-source reconciliation, stale-data
+        fail-closed gates, fee/slippage modeling, signal timestamps/uncertainty, and release/security
+        CI.
+  audit_assessment: Research / Productizing
+  risks:
+  - Calibration, settlement reconciliation, stale feeds, fee/slippage effects, and paid-route security/provenance.
+  seeded_next_steps:
+  - Add out-of-sample Brier/log-loss tracking, settlement-source reconciliation, stale-data fail-closed
+    gates, fee/slippage modeling, signal timestamps/uncertainty, and release/security CI.
+  confidence: high
+evidence:
+- id: EVIDENCE-PACKET-INSTRUCTIONS
+  kind: observed_local
+  claim: The committed repository instructions contain the bounded packet working contract.
+  observed_at: '2026-09-03T19:46:38Z'
+  repository: RJW34/weather-edge-mcp
+  path: AGENTS.md
+  command: null
+  sha256: d88a2c12b4b5b37c8d0cc6f5df2f7c235bc268f0109e099e922a5e6cd441501e
+  sensitive: false
+unknowns:
+- Fresh product behavior, environment health, runtime state, and human acceptance remain unverified.

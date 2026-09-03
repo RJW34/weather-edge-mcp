@@ -1,0 +1,322 @@
+version: 2
+repository: RJW34/weather-edge-mcp
+phase7_complete: false
+evidence_sources:
+  metadata:
+    status: observed
+    path: state/remote-inventory.preflight.json
+    record_sha256: 5f05802be9185e864c1909574dd868d87c95b629fcc15bdfbd5d7231b201d3d8
+    observed_at: '2026-09-03T19:03:05.614656+00:00'
+    reason: null
+  reconciliation:
+    status: observed
+    path: state/remote-reconciliation.preflight.json
+    record_sha256: 8ea39f72bf0fd423448b5db5870c31bc7a81ad89cb6430cc3e92021a4872b946
+    observed_at: '2026-09-03T19:03:29.624872+00:00'
+    reason: null
+  settings_observation:
+    status: not_observed
+    path: null
+    record_sha256: null
+    observed_at: null
+    reason: Dedicated selected-field Phase 7 settings observation has not been captured.
+observed:
+  name:
+    status: observed
+    source: metadata
+    value: weather-edge-mcp
+    reason: null
+  description:
+    status: not_observed
+    source: null
+    value: null
+    reason: Description was not selected by the Phase 1 query.
+  topics:
+    status: not_observed
+    source: null
+    value: null
+    reason: Topics were not selected by the Phase 1 query.
+  default_branch:
+    status: observed
+    source: metadata
+    value: master
+    reason: null
+  visibility:
+    status: observed
+    source: metadata
+    value: public
+    reason: null
+  archive_status:
+    status: observed
+    source: metadata
+    value: false
+    reason: null
+  issue_pr_settings:
+    status: not_observed
+    source: null
+    value: null
+    reason: Issue and pull-request settings require a dedicated selected-field observation.
+  branch_protection:
+    status: observed
+    source: reconciliation
+    value:
+      status: unprotected_observed
+      settings_sha256: null
+    reason: null
+  successor_link:
+    status: not_observed
+    source: null
+    value: null
+    reason: Successor metadata requires a dedicated selected-field observation.
+  upstream_fork_relationship:
+    status: observed
+    source: metadata
+    value:
+      is_fork: false
+      parent_status: not_applicable
+      parent: null
+    reason: null
+  release_posture:
+    status: observed
+    source: reconciliation
+    value:
+      release_count: 3
+      release_records_sha256: a37b40955ea3bd39ac7e34e0ff12a9f8c641bf030d6d826dd252e292a036eed5
+      posture_inferred: false
+    reason: null
+desired:
+  name:
+    status: no_change
+    value: weather-edge-mcp
+    rationale: Preserve the observed name value.
+    uncertainty: low
+  description:
+    status: decision_required
+    value: null
+    rationale: The description category requires selected-field evidence or an exact decision.
+    uncertainty: unknown
+  topics:
+    status: decision_required
+    value: null
+    rationale: The topics category requires selected-field evidence or an exact decision.
+    uncertainty: unknown
+  default_branch:
+    status: no_change
+    value: master
+    rationale: Preserve the observed default_branch value.
+    uncertainty: low
+  visibility:
+    status: no_change
+    value: public
+    rationale: Preserve the observed visibility value.
+    uncertainty: low
+  archive_status:
+    status: no_change
+    value: false
+    rationale: Preserve the observed archive_status value.
+    uncertainty: low
+  issue_pr_settings:
+    status: decision_required
+    value: null
+    rationale: The issue_pr_settings category requires selected-field evidence or an exact decision.
+    uncertainty: unknown
+  branch_protection:
+    status: decision_required
+    value: null
+    rationale: The branch_protection category requires selected-field evidence or an exact decision.
+    uncertainty: unknown
+  successor_link:
+    status: decision_required
+    value: null
+    rationale: The successor_link category requires selected-field evidence or an exact decision.
+    uncertainty: unknown
+  upstream_fork_relationship:
+    status: no_change
+    value:
+      is_fork: false
+      parent_status: not_applicable
+      parent: null
+    rationale: Preserve the observed upstream_fork_relationship value.
+    uncertainty: low
+  release_posture:
+    status: decision_required
+    value: null
+    rationale: The release_posture category requires selected-field evidence or an exact decision.
+    uncertainty: unknown
+actions:
+- id: REMOTE-01
+  field: name
+  operation: no_change
+  recommendation_status: no_change
+  authorization:
+    status: not_required
+    decision_id: null
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No name change is recommended.
+- id: REMOTE-02
+  field: description
+  operation: decide
+  recommendation_status: decision_required
+  authorization:
+    status: decision_required
+    decision_id: REMOTE-02-DECISION
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No description command is generated before observation and decision closure.
+- id: REMOTE-03
+  field: topics
+  operation: decide
+  recommendation_status: decision_required
+  authorization:
+    status: decision_required
+    decision_id: REMOTE-03-DECISION
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No topics command is generated before observation and decision closure.
+- id: REMOTE-04
+  field: default_branch
+  operation: no_change
+  recommendation_status: no_change
+  authorization:
+    status: not_required
+    decision_id: null
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No default_branch change is recommended.
+- id: REMOTE-05
+  field: visibility
+  operation: no_change
+  recommendation_status: no_change
+  authorization:
+    status: not_required
+    decision_id: null
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No visibility change is recommended.
+- id: REMOTE-06
+  field: archive_status
+  operation: no_change
+  recommendation_status: no_change
+  authorization:
+    status: not_required
+    decision_id: null
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No archive_status change is recommended.
+- id: REMOTE-07
+  field: issue_pr_settings
+  operation: decide
+  recommendation_status: decision_required
+  authorization:
+    status: decision_required
+    decision_id: REMOTE-07-DECISION
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No issue_pr_settings command is generated before observation and decision closure.
+- id: REMOTE-08
+  field: branch_protection
+  operation: decide
+  recommendation_status: decision_required
+  authorization:
+    status: decision_required
+    decision_id: REMOTE-08-DECISION
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No branch_protection command is generated before observation and decision closure.
+- id: REMOTE-09
+  field: successor_link
+  operation: decide
+  recommendation_status: decision_required
+  authorization:
+    status: decision_required
+    decision_id: REMOTE-09-DECISION
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No successor_link command is generated before observation and decision closure.
+- id: REMOTE-10
+  field: upstream_fork_relationship
+  operation: no_change
+  recommendation_status: no_change
+  authorization:
+    status: not_required
+    decision_id: null
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No upstream_fork_relationship change is recommended.
+- id: REMOTE-11
+  field: release_posture
+  operation: decide
+  recommendation_status: decision_required
+  authorization:
+    status: decision_required
+    decision_id: REMOTE-11-DECISION
+    action_intent_sha256: null
+    authorization_id: null
+  command_plan:
+    status: not_generated
+    template_path: null
+    template_sha256: null
+    default_mode: dry_run
+    apply_flag: -Apply
+  rationale: No release_posture command is generated before observation and decision closure.
