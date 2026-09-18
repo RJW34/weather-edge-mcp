@@ -1,0 +1,212 @@
+{
+  "_provenance": "SYNTHETIC semantic cases for the weather contract resolver (WP-11). Shared verbatim by piggybank-kalshi (private trading/replay) and weather-edge-mcp (public MCP) test suites so both consumers prove the same semantics. Market shapes mimic Kalshi weather markets; no real market data.",
+  "cases": [
+    {
+      "id": "ny-dst-standard-day",
+      "market": {
+        "ticker": "KXHIGHNY-26SEP18-B72.5",
+        "event_ticker": "KXHIGHNY-26SEP18",
+        "yes_sub_title": "72° to 73°",
+        "strike_type": "between",
+        "floor_strike": 72,
+        "cap_strike": 73
+      },
+      "rules_text": "The high temperature recorded at Central Park, New York, per the NWS Daily Climate Report.",
+      "expect": {
+        "window_start_utc": "2026-09-18T05:00:00+00:00",
+        "window_end_utc": "2026-09-19T05:00:00+00:00",
+        "payoff": {
+          "71": false,
+          "72": true,
+          "73": true,
+          "74": false
+        }
+      },
+      "forecast": {
+        "periods": [
+          {
+            "name": "Today",
+            "startTime": "2026-09-18T06:00:00-04:00",
+            "endTime": "2026-09-18T18:00:00-04:00",
+            "isDaytime": true,
+            "temperature": 74
+          },
+          {
+            "name": "Tonight",
+            "startTime": "2026-09-18T18:00:00-04:00",
+            "endTime": "2026-09-19T06:00:00-04:00",
+            "isDaytime": false,
+            "temperature": 61
+          },
+          {
+            "name": "Saturday",
+            "startTime": "2026-09-19T06:00:00-04:00",
+            "endTime": "2026-09-19T18:00:00-04:00",
+            "isDaytime": true,
+            "temperature": 79
+          }
+        ]
+      },
+      "expect_forecast_value": "74",
+      "expect_forecast_period": "Today"
+    },
+    {
+      "id": "ny-tomorrow-market-uses-tomorrow-period",
+      "market": {
+        "ticker": "KXHIGHNY-26SEP19-T78",
+        "event_ticker": "KXHIGHNY-26SEP19",
+        "yes_sub_title": "78° or above",
+        "strike_type": "greater_or_equal",
+        "floor_strike": 78
+      },
+      "rules_text": "The high temperature recorded at Central Park, New York, per the NWS Daily Climate Report.",
+      "expect": {
+        "window_start_utc": "2026-09-19T05:00:00+00:00",
+        "window_end_utc": "2026-09-20T05:00:00+00:00",
+        "payoff": {
+          "77": false,
+          "78": true,
+          "90": true
+        }
+      },
+      "forecast": {
+        "periods": [
+          {
+            "name": "Today",
+            "startTime": "2026-09-18T06:00:00-04:00",
+            "endTime": "2026-09-18T18:00:00-04:00",
+            "isDaytime": true,
+            "temperature": 74
+          },
+          {
+            "name": "Tonight",
+            "startTime": "2026-09-18T18:00:00-04:00",
+            "endTime": "2026-09-19T06:00:00-04:00",
+            "isDaytime": false,
+            "temperature": 61
+          },
+          {
+            "name": "Saturday",
+            "startTime": "2026-09-19T06:00:00-04:00",
+            "endTime": "2026-09-19T18:00:00-04:00",
+            "isDaytime": true,
+            "temperature": 79
+          }
+        ]
+      },
+      "expect_forecast_value": "79",
+      "expect_forecast_period": "Saturday"
+    },
+    {
+      "id": "chicago-winter-standard-equals-civil",
+      "market": {
+        "ticker": "KXHIGHCHI-27JAN15-B30.5",
+        "event_ticker": "KXHIGHCHI-27JAN15",
+        "yes_sub_title": "30° to 31°",
+        "strike_type": "between",
+        "floor_strike": 30,
+        "cap_strike": 31
+      },
+      "rules_text": "The high temperature recorded at Chicago Midway per the NWS Daily Climate Report.",
+      "expect": {
+        "window_start_utc": "2027-01-15T06:00:00+00:00",
+        "window_end_utc": "2027-01-16T06:00:00+00:00",
+        "payoff": {
+          "29": false,
+          "30": true,
+          "31": true,
+          "32": false
+        }
+      }
+    },
+    {
+      "id": "denver-negative-fractional-threshold-strict",
+      "market": {
+        "ticker": "KXHIGHDEN-27JAN15-T-3.5",
+        "event_ticker": "KXHIGHDEN-27JAN15",
+        "yes_sub_title": "above -3.5°",
+        "strike_type": "greater",
+        "floor_strike": -3.5
+      },
+      "rules_text": "The high temperature recorded at Denver International Airport per the NWS Daily Climate Report.",
+      "expect": {
+        "window_start_utc": "2027-01-15T07:00:00+00:00",
+        "window_end_utc": "2027-01-16T07:00:00+00:00",
+        "payoff": {
+          "-3.5": false,
+          "-3.4": true,
+          "-4": false
+        }
+      }
+    },
+    {
+      "id": "la-downtown-rules-resolve-kcqt",
+      "market": {
+        "ticker": "KXHIGHLAX-26SEP18-B80.5",
+        "event_ticker": "KXHIGHLAX-26SEP18",
+        "yes_sub_title": "80° to 81°",
+        "strike_type": "between",
+        "floor_strike": 80,
+        "cap_strike": 81
+      },
+      "rules_text": "The high temperature recorded at Los Angeles Downtown (USC campus) per the NWS Daily Climate Report.",
+      "expect": {
+        "station_id": "KCQT",
+        "window_start_utc": "2026-09-18T08:00:00+00:00",
+        "window_end_utc": "2026-09-19T08:00:00+00:00",
+        "payoff": {
+          "79": false,
+          "80": true,
+          "81": true,
+          "82": false
+        }
+      }
+    },
+    {
+      "id": "la-without-rules-text-refuses",
+      "market": {
+        "ticker": "KXHIGHLAX-26SEP18-B80.5",
+        "event_ticker": "KXHIGHLAX-26SEP18",
+        "yes_sub_title": "80° to 81°",
+        "strike_type": "between",
+        "floor_strike": 80,
+        "cap_strike": 81
+      },
+      "expect_error": "contract_rules_missing"
+    },
+    {
+      "id": "reversed-direction-label-refuses",
+      "market": {
+        "ticker": "KXHIGHNY-26SEP18-T98",
+        "event_ticker": "KXHIGHNY-26SEP18",
+        "yes_sub_title": "98° or below",
+        "strike_type": "greater_or_equal",
+        "floor_strike": 98
+      },
+      "rules_text": "The high temperature recorded at Central Park, New York, per the NWS Daily Climate Report.",
+      "expect_error": "contract_bounds_invalid"
+    },
+    {
+      "id": "unknown-series-refuses",
+      "market": {
+        "ticker": "KXHIGHZZZ-26SEP18-B72.5",
+        "event_ticker": "KXHIGHZZZ-26SEP18",
+        "yes_sub_title": "72° to 73°",
+        "strike_type": "between",
+        "floor_strike": 72,
+        "cap_strike": 73
+      },
+      "expect_error": "weather_series_unknown"
+    },
+    {
+      "id": "bare-digits-never-a-threshold",
+      "market": {
+        "ticker": "KXHIGHNY-26SEP18-X",
+        "event_ticker": "KXHIGHNY-26SEP18",
+        "yes_sub_title": "High temp 72 today"
+      },
+      "rules_text": "The high temperature recorded at Central Park, New York, per the NWS Daily Climate Report.",
+      "expect_error": "contract_bounds_invalid"
+    }
+  ]
+}

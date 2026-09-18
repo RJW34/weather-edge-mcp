@@ -1,0 +1,165 @@
+"""WP-11: the public MCP evaluates the SAME weather contract semantics as the private trading code.
+
+The resolver is vendored from piggybank-kalshi (src/weather_edge_mcp/_contracts, manifest VENDORED.json) and the
+shared semantic fixture (tests/fixtures/weather_semantic_cases.json) is the same file both suites run.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import unittest
+from datetime import datetime, timezone
+from decimal import Decimal as D
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from weather_edge_mcp import core  # noqa: E402
+from weather_edge_mcp._contracts import weather as W  # noqa: E402
+from weather_edge_mcp._contracts.errors import ContractError  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / "weather_semantic_cases.json"
+NY_RULES = "The high temperature recorded at Central Park (CLINYC) per the NWS Daily Climate Report."
+
+
+def periods():
+    return [
+        {"name": "Today", "startTime": "2026-09-18T06:00:00-04:00", "endTime": "2026-09-18T18:00:00-04:00", "isDaytime": True, "temperature": 74},
+        {"name": "Tonight", "startTime": "2026-09-18T18:00:00-04:00", "endTime": "2026-09-19T06:00:00-04:00", "isDaytime": False, "temperature": 61},
+        {"name": "Saturday", "startTime": "2026-09-19T06:00:00-04:00", "endTime": "2026-09-19T18:00:00-04:00", "isDaytime": True, "temperature": 79},
+    ]
+
+
+def market(**over):
+    base = {"ticker": "KXHIGHNY-26SEP18-B72.5", "event_ticker": "KXHIGHNY-26SEP18", "yes_sub_title": "72° to 73°", "strike_type": "between",
+            "floor_strike": 72, "cap_strike": 73, "yes_bid_dollars": "0.40", "yes_ask_dollars": "0.44", "volume_fp": "120", "rules_primary": NY_RULES}
+    base.update(over)
+    return base
+
+
+class SharedSemanticsTests(unittest.TestCase):
+    def test_shared_fixture_cases_pass_on_the_vendored_resolver(self):
+        cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+        self.assertGreaterEqual(len(cases), 8)
+        reg = W.load_series_registry()
+        for case in cases:
+            m = case["market"]
+            if case.get("expect_error"):
+                with self.assertRaises(ContractError, msg=case["id"]) as cm:
+                    W.resolve_weather_contract(m, registry=reg, rules_text=case.get("rules_text"))
+                self.assertEqual(cm.exception.reason, case["expect_error"], case["id"])
+                continue
+            c = W.resolve_weather_contract(m, registry=reg, rules_text=case.get("rules_text"))
+            exp = case["expect"]
+            if "station_id" in exp:
+                self.assertEqual(c.rule.station_id, exp["station_id"], case["id"])
+            self.assertEqual(c.window.start_utc.isoformat(), exp["window_start_utc"], case["id"])
+            self.assertEqual(c.window.end_utc.isoformat(), exp["window_end_utc"], case["id"])
+            for value, yes in exp["payoff"].items():
+                self.assertIs(c.payoff_yes(D(value)), yes, (case["id"], value))
+            if "forecast" in case:
+                f = W.match_forecast_period(c, case["forecast"]["periods"])
+                self.assertEqual(str(f.value), case["expect_forecast_value"], case["id"])
+                self.assertEqual(f.period["name"], case["expect_forecast_period"], case["id"])
+
+    def test_vendored_copy_matches_its_manifest_and_the_canonical_source_when_present(self):
+        vend = SRC / "weather_edge_mcp" / "_contracts"
+        manifest = json.loads((vend / "VENDORED.json").read_text(encoding="utf-8"))
+        self.assertIn("copytrade/contracts/weather.py", manifest["sources"])
+        for src_rel, digest in manifest["sources"].items():
+            name = Path(src_rel).name
+            local = vend / name if not src_rel.startswith("tests/") else FIXTURE
+            if not local.exists() and name == "semantic_cases.json":
+                local = FIXTURE
+            self.assertTrue(local.exists(), local)
+            self.assertEqual(hashlib.sha256(local.read_bytes()).hexdigest(), digest, f"vendored {name} drifted from the manifest")
+        sibling = ROOT.parent / "piggybank-kalshi"
+        if sibling.exists():
+            for src_rel, digest in manifest["sources"].items():
+                canonical = sibling / src_rel
+                if canonical.exists():
+                    self.assertEqual(hashlib.sha256(canonical.read_bytes()).hexdigest(), digest, f"{src_rel}: canonical source changed; re-run scripts/sync_weather_contracts_to_mcp.py")
+
+
+class SignalSemanticsTests(unittest.TestCase):
+    def setUp(self):
+        self.cfg = core.CITIES["nyc"]
+        self.forecast = {"periods": periods(), "generated_at": "2026-09-18T08:00:00Z", "received_at": "2026-09-18T08:05:00Z"}
+        self.now = datetime(2026, 9, 18, 9, 0, tzinfo=timezone.utc)
+
+    def test_today_and_tomorrow_markets_are_priced_off_their_own_periods(self):
+        out = core.build_signals(self.cfg, self.forecast, [market(), market(ticker="KXHIGHNY-26SEP19-B78.5", event_ticker="KXHIGHNY-26SEP19", yes_sub_title="78° to 79°", floor_strike=78, cap_strike=79)], now=self.now)
+        by = {s["ticker"]: s for s in out["signals"]}
+        self.assertEqual(by["KXHIGHNY-26SEP18-B72.5"]["nws_high"], 74.0)
+        self.assertEqual(by["KXHIGHNY-26SEP18-B72.5"]["forecast_period"], "Today")
+        self.assertEqual(by["KXHIGHNY-26SEP19-B78.5"]["nws_high"], 79.0)
+        self.assertEqual(by["KXHIGHNY-26SEP19-B78.5"]["forecast_period"], "Saturday")
+        self.assertEqual(by["KXHIGHNY-26SEP18-B72.5"]["window_utc"], ["2026-09-18T05:00:00+00:00", "2026-09-19T05:00:00+00:00"])
+        self.assertEqual(out["refused"], [])
+
+    def test_missing_vintage_wrong_station_and_bad_labels_are_refused_not_priced(self):
+        markets = [
+            market(ticker="KXHIGHNY-26SEP20-B70.5", event_ticker="KXHIGHNY-26SEP20", floor_strike=70, cap_strike=71, yes_sub_title="70° to 71°"),   # no period for Sep 20
+            market(rules_primary="Resolved at Chicago Midway (CLIMDW)."),                                                                        # NY series, Chicago rules
+            market(ticker="KXHIGHNY-26SEP18-X", strike_type=None, floor_strike=None, cap_strike=None, yes_sub_title="High temp 72 today"),        # bare digits
+            market(ticker="KXHIGHNY-26SEP18-T98", strike_type="greater_or_equal", floor_strike=98, cap_strike=None, yes_sub_title="98° or below"),  # reversed direction
+        ]
+        out = core.build_signals(self.cfg, self.forecast, markets, now=self.now)
+        self.assertEqual(out["signals"], [])
+        reasons = {r["ticker"]: r["reason"] for r in out["refused"]}
+        self.assertEqual(reasons["KXHIGHNY-26SEP20-B70.5"], "weather_forecast_vintage_missing")
+        self.assertEqual(reasons["KXHIGHNY-26SEP18-B72.5"], "weather_station_rule_mismatch")
+        self.assertEqual(reasons["KXHIGHNY-26SEP18-X"], "contract_bounds_invalid")
+        self.assertEqual(reasons["KXHIGHNY-26SEP18-T98"], "contract_bounds_invalid")
+
+    def test_contested_la_station_refuses_without_rules_and_resolves_from_them(self):
+        la = core.CITIES["la"]
+        fc = {"periods": [dict(p, startTime=p["startTime"].replace("-04:00", "-07:00"), endTime=p["endTime"].replace("-04:00", "-07:00")) for p in periods()],
+              "generated_at": "2026-09-18T08:00:00Z", "received_at": "2026-09-18T08:05:00Z"}
+        m = market(ticker="KXHIGHLAX-26SEP18-B80.5", event_ticker="KXHIGHLAX-26SEP18", yes_sub_title="80° to 81°", floor_strike=80, cap_strike=81, rules_primary=None)
+        out = core.build_signals(la, fc, [m], now=self.now)
+        self.assertEqual([r["reason"] for r in out["refused"]], ["contract_rules_missing"])
+        m["rules_primary"] = "Resolved on the NWS Daily Climate Report for Los Angeles Downtown (CLICQT)."
+        out = core.build_signals(la, fc, [m], now=self.now)
+        self.assertEqual(out["signals"][0]["station"], "KCQT")
+        self.assertEqual(out["signals"][0]["window_utc"][0], "2026-09-18T08:00:00+00:00")   # 00:00 PST = 08:00Z
+
+    def test_probabilities_honour_inclusivity_signs_and_decimals(self):
+        from weather_edge_mcp._contracts.contract_spec import Bounds
+
+        ge64 = Bounds(lower=D("64"), lower_inclusive=True)
+        gt63 = Bounds(lower=D("63"), lower_inclusive=False)
+        gt64 = Bounds(lower=D("64"), lower_inclusive=False)
+        self.assertAlmostEqual(core.probability_from_bounds(ge64, 64.0, 3.0), core.probability_from_bounds(gt63, 64.0, 3.0))
+        self.assertLess(core.probability_from_bounds(gt64, 64.0, 3.0), core.probability_from_bounds(ge64, 64.0, 3.0))
+        neg = Bounds(lower=D("-3.5"), lower_inclusive=False)                       # > -3.5 on whole degrees == >= -3
+        self.assertAlmostEqual(core.probability_from_bounds(neg, -3.0, 2.0), core.probability_from_bounds(Bounds(lower=D("-3"), lower_inclusive=True), -3.0, 2.0))
+        band = Bounds(lower=D("72"), lower_inclusive=True, upper=D("73"), upper_inclusive=True)
+        empty = Bounds(lower=D("72"), lower_inclusive=False, upper=D("73"), upper_inclusive=False)   # no integer satisfies 72 < x < 73
+        self.assertGreater(core.probability_from_bounds(band, 72.5, 3.0), 0.2)
+        self.assertEqual(core.probability_from_bounds(empty, 72.5, 3.0), 0.0)
+        # legacy signature stays available and inclusive
+        self.assertAlmostEqual(core.compute_probability(64.0, 64, None, True, False, sigma=3.0, forecast_bias=0.0), core.probability_from_bounds(ge64, 64.0, 3.0))
+
+    def test_net_ev_uses_the_executable_ask(self):
+        out = core.build_signals(self.cfg, self.forecast, [market(yes_bid_dollars="0.10", yes_ask_dollars="0.90")], now=self.now)
+        s = out["signals"][0]
+        p = s["nws_prob"] / 100
+        expected = p * 0.10 - (1 - p) * 0.90 - core.KALSHI_TAKER_FEE_RATE * 0.90 * 0.10
+        self.assertAlmostEqual(s["net_ev_cents"], expected * 100, delta=0.15)   # nws_prob is reported to 0.1 pt
+        self.assertEqual(s["verdict"], "")
+
+    def test_formatting_reports_refusals(self):
+        out = core.build_signals(self.cfg, self.forecast, [market(rules_primary="Chicago Midway CLIMDW")], now=self.now)
+        text = core.format_weather_signals(out)
+        self.assertIn("Refused (not priced): 1", text)
+        self.assertIn("weather_station_rule_mismatch", text)
+        self.assertIn("settlement station=", core.format_city_list())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "note": "Weather series -> settlement station/product/source/zone/day convention. provenance=reported means taken from the repository's own tables (scripts/weather_lockin_observer.py CITIES, weather-edge-mcp CITIES) and S09 (Kalshi help: daily high/low settle on the final NWS Daily Climate Report in LOCAL STANDARD TIME; hourly markets settle on The Weather Company at the ICAO station named in the rules). rules_match lists ALIASES of one station (CLI code, ICAO, NWS product URL issuedby=, plain name); at least one must appear in the market's rules material (rules_primary/rules_secondary/settlement_sources) when it is supplied; a mismatch refuses. These aliases are checked against each market's own rules text when it is supplied; a mismatch refuses. Mark an entry provenance=verified only after the rules text of a live market was hashed and matched (WP-11 evidence). A series with station_candidates refuses until the rules text names exactly one candidate.",
+  "series": [
+    {
+      "series": "KXHIGHNY",
+      "product": "daily_high",
+      "station_id": "KNYC",
+      "station_label": "New York Central Park (CLI NYC)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/New_York",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "central park",
+        "clinyc",
+        "issuedby=nyc",
+        "knyc"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHCHI",
+      "product": "daily_high",
+      "station_id": "UNRESOLVED",
+      "station_label": "Chicago: Midway (repo tables) vs O'Hare (a plausible neighbour)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/Chicago",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [],
+      "provenance": "conflict",
+      "station_candidates": [
+        {
+          "station_id": "KMDW",
+          "rules_match": [
+            "midway",
+            "climdw",
+            "issuedby=mdw",
+            "kmdw"
+          ]
+        },
+        {
+          "station_id": "KORD",
+          "rules_match": [
+            "o'hare",
+            "ohare",
+            "cliord",
+            "issuedby=ord",
+            "kord"
+          ]
+        }
+      ],
+      "notes": "Every repo table says Midway (the repo 'learned this the hard way'), but 'Chicago' alone must never select a station: the rules text has to name Midway or O'Hare."
+    },
+    {
+      "series": "KXHIGHDEN",
+      "product": "daily_high",
+      "station_id": "KDEN",
+      "station_label": "Denver International (CLI DEN)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/Denver",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "denver international",
+        "cliden",
+        "issuedby=den",
+        "kden"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHMIA",
+      "product": "daily_high",
+      "station_id": "KMIA",
+      "station_label": "Miami International (CLI MIA)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/New_York",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "miami international",
+        "climia",
+        "issuedby=mia",
+        "kmia"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHTSATX",
+      "product": "daily_high",
+      "station_id": "KSAT",
+      "station_label": "San Antonio International (CLI SAT)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/Chicago",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "san antonio international",
+        "clisat",
+        "issuedby=sat",
+        "ksat"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHPHIL",
+      "product": "daily_high",
+      "station_id": "KPHL",
+      "station_label": "Philadelphia International (CLI PHL)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/New_York",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "philadelphia international",
+        "cliphl",
+        "issuedby=phl",
+        "kphl"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHAUS",
+      "product": "daily_high",
+      "station_id": "KAUS",
+      "station_label": "Austin-Bergstrom (CLI AUS)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/Chicago",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "austin-bergstrom",
+        "austin bergstrom",
+        "cliaus",
+        "issuedby=aus",
+        "kaus"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHTATL",
+      "product": "daily_high",
+      "station_id": "KATL",
+      "station_label": "Atlanta Hartsfield (CLI ATL)",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/New_York",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [
+        "hartsfield",
+        "cliatl",
+        "issuedby=atl",
+        "katl"
+      ],
+      "provenance": "reported"
+    },
+    {
+      "series": "KXHIGHLAX",
+      "product": "daily_high",
+      "station_id": "UNRESOLVED",
+      "station_label": "Los Angeles: candidate stations conflict",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/Los_Angeles",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [],
+      "provenance": "conflict",
+      "station_candidates": [
+        {
+          "station_id": "KLAX",
+          "rules_match": [
+            "los angeles international",
+            "clilax",
+            "issuedby=lax",
+            "klax"
+          ]
+        },
+        {
+          "station_id": "KCQT",
+          "rules_match": [
+            "downtown",
+            "usc",
+            "clicqt",
+            "issuedby=cqt",
+            "kcqt"
+          ]
+        }
+      ],
+      "notes": "The repos disagree: weather-edge-mcp labels the series 'Los Angeles Downtown' yet wires METAR KLAX; the lock-in observer wires IEM LAX; ensemble recorders use both Downtown and LAX coordinates; noaa_weather_edge names 'Los Angeles Downtown, CA'. Nothing in either repo holds the market's rules text. The station is resolved ONLY from the rules text naming exactly one candidate; without it every LA market refuses (OD-13)."
+    },
+    {
+      "series": "HIGHLA",
+      "product": "daily_high",
+      "station_id": "UNRESOLVED",
+      "station_label": "Los Angeles: candidate stations conflict",
+      "settlement_source": "NWS Daily Climate Report",
+      "zone": "America/Los_Angeles",
+      "day_convention": "LOCAL_STANDARD_DAY",
+      "rules_match": [],
+      "provenance": "conflict",
+      "station_candidates": [
+        {
+          "station_id": "KLAX",
+          "rules_match": [
+            "los angeles international",
+            "clilax",
+            "issuedby=lax",
+            "klax"
+          ]
+        },
+        {
+          "station_id": "KCQT",
+          "rules_match": [
+            "downtown",
+            "usc",
+            "clicqt",
+            "issuedby=cqt",
+            "kcqt"
+          ]
+        }
+      ],
+      "notes": "Legacy series name used by weather-edge-mcp and noaa_weather_edge; same unresolved station question as KXHIGHLAX (OD-13)."
+    }
+  ]
+}
