@@ -210,3 +210,18 @@ class RoundTwoPins(unittest.TestCase):
         self.assertEqual(out["refused"][0]["reason"], "quote_data_failure")
         self.assertIn("bid is at or above the ask", out["refused"][0]["detail"])
 
+    def test_public_wording_never_claims_calibration(self):
+        """round-2 review D2-R2: the pyproject description and the README are guarded, not only grepped by a reviewer: every occurrence of
+        'calibrat' in them (and in the tool descriptions and the model card) must be a negation ("not ... calibration", "never calibrated")."""
+        import re
+        root = Path(__file__).resolve().parents[1]
+        for rel in ("pyproject.toml", "README.md", "docs/MODEL_CARD.md", "src/weather_edge_mcp/mcp_server.py", "src/weather_edge_mcp/web_app.py", "src/weather_edge_mcp/core.py"):
+            text = (root / rel).read_text(encoding="utf-8")
+            for m in re.finditer(r"calibrat", text, flags=re.IGNORECASE):
+                if text[m.start():m.start() + 30].lower().startswith(("calibration-sample interval", "calibration interval")):
+                    continue                                                    # the interval's NAME (a Wilson stand-in), not a claim
+                before = text[max(0, m.start() - 60):m.start()].lower()
+                self.assertTrue(any(k in before for k in ("not ", "never ", "no ", "nothing ", "stand-in", "instead of", "rather than")), f"{rel}: 'calibrat' without a negation: ...{before!r}")
+        self.assertNotIn("calibrated", (root / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertNotIn("calibration, formatting", (root / "README.md").read_text(encoding="utf-8"))
+
