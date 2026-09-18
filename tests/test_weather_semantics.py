@@ -23,6 +23,11 @@ from weather_edge_mcp._contracts import weather as W  # noqa: E402
 from weather_edge_mcp._contracts.errors import ContractError  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "weather_semantic_cases.json"
+
+
+def _sha(p: Path) -> str:
+    """Line-ending-normalised content hash (matches piggybank-kalshi scripts/sync_weather_contracts_to_mcp.py)."""
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 NY_RULES = "The high temperature recorded at Central Park (CLINYC) per the NWS Daily Climate Report."
 
 
@@ -76,13 +81,13 @@ class SharedSemanticsTests(unittest.TestCase):
             if not local.exists() and name == "semantic_cases.json":
                 local = FIXTURE
             self.assertTrue(local.exists(), local)
-            self.assertEqual(hashlib.sha256(local.read_bytes()).hexdigest(), digest, f"vendored {name} drifted from the manifest")
+            self.assertEqual(_sha(local), digest, f"vendored {name} drifted from the manifest")
         sibling = ROOT.parent / "piggybank-kalshi"
         if sibling.exists():
             for src_rel, digest in manifest["sources"].items():
                 canonical = sibling / src_rel
                 if canonical.exists():
-                    self.assertEqual(hashlib.sha256(canonical.read_bytes()).hexdigest(), digest, f"{src_rel}: canonical source changed; re-run scripts/sync_weather_contracts_to_mcp.py")
+                    self.assertEqual(_sha(canonical), digest, f"{src_rel}: canonical source changed; re-run scripts/sync_weather_contracts_to_mcp.py")
 
 
 class SignalSemanticsTests(unittest.TestCase):
