@@ -225,6 +225,16 @@ def bounds_from_label(label: str) -> tuple[Bounds, str] | None:
     return None
 
 
+def integer_bounds(b: Bounds) -> tuple[int | None, int | None]:
+    """(smallest, largest) whole-degree value that satisfies the bounds; None for an open side. Strict bounds are
+    shifted with math.floor/math.ceil (Decimal // truncates toward zero and must not be used here)."""
+    import math
+
+    lo = None if b.lower is None else (math.ceil(b.lower) if b.lower_inclusive else math.floor(b.lower) + 1)
+    hi = None if b.upper is None else (math.floor(b.upper) if b.upper_inclusive else math.ceil(b.upper) - 1)
+    return lo, hi
+
+
 def resolve_bounds(market: Mapping[str, Any]) -> tuple[Bounds, str]:
     """Structured fields first; the label may only CONFIRM them or supply inclusivity a custom strike_type left
     unknown. A label that contradicts the structured fields refuses (``contract_bounds_invalid``)."""
@@ -236,14 +246,20 @@ def resolve_bounds(market: Mapping[str, Any]) -> tuple[Bounds, str]:
             raise ContractError("contract_bounds_invalid", "no strike fields and no parseable label")
         return from_label[0], f"label:{from_label[1]}"
     b, kind = structured
-    if b.validate() == []:
+    problems = b.validate()
+    if "contract_bounds_invalid" in problems:
+        raise ContractError("contract_bounds_invalid", f"strike fields {kind} {b.lower}..{b.upper}")
+    if problems == []:
         if from_label is not None:
             lb = from_label[0]
             # direction: a lower-only structured bound with an upper-only label (or vice versa) is a reversed threshold
             if ((b.lower is not None and b.upper is None) and (lb.lower is None and lb.upper is not None)) or                ((b.upper is not None and b.lower is None) and (lb.upper is None and lb.lower is not None)):
                 raise ContractError("contract_bounds_invalid", f"label {label!r} reverses the direction of strike_type {kind}")
             if (lb.lower is not None and b.lower is not None and lb.lower != b.lower) or (lb.upper is not None and b.upper is not None and lb.upper != b.upper):
-                raise ContractError("contract_bounds_invalid", f"label {label!r} contradicts strike fields {kind} {b.lower}..{b.upper}")
+                # the same contract may be worded differently on whole degrees ("above 83" == "84 or above"): accept
+                # when both describe the same set of whole-degree values; otherwise it is a real contradiction
+                if integer_bounds(lb) != integer_bounds(b):
+                    raise ContractError("contract_bounds_invalid", f"label {label!r} contradicts strike fields {kind} {b.lower}..{b.upper}")
         return b, f"strike_type:{kind}"
     # inclusivity unknown from the payload: a validated label may resolve it, if its numbers agree
     if from_label is not None:

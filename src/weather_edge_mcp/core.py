@@ -223,7 +223,7 @@ def build_signals(cfg: CityConfig, forecast: dict[str, Any], markets: list[dict[
         prob = probability_from_bounds(contract.spec.bounds, nws_high + cfg.forecast_bias, cfg.sigma, rounding_rule=contract.rule.rounding_rule)
         mid_price = (yes_bid + yes_ask) / 2 if yes_ask > 0 else yes_bid
         if mid_price <= 0:
-            refused.append({"ticker": ticker, "reason": "no_quote", "detail": "no bid/ask"})
+            refused.append({"ticker": ticker, "reason": "snapshot_depth_missing", "detail": "no bid/ask quote"})
             continue
         edge = prob - mid_price
         # EV of buying YES at the EXECUTABLE ask (not the midpoint): win (1 - ask) with prob, lose ask otherwise, minus fee

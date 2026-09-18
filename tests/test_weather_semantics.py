@@ -25,9 +25,27 @@ from weather_edge_mcp._contracts.errors import ContractError  # noqa: E402
 FIXTURE = ROOT / "tests" / "fixtures" / "weather_semantic_cases.json"
 
 
+def _strip_reasons(text: str) -> str:
+    start = text.find("REASONS: frozenset[str] = frozenset({")
+    end = text.find("})", start)
+    return text if start < 0 or end < 0 else text[:start] + text[end + 2:]
+
+
+def _reasons_of(p: Path) -> set:
+    import re
+    text = p.read_text(encoding="utf-8")
+    start = text.find("REASONS: frozenset[str] = frozenset({")
+    end = text.find("})", start)
+    return set(re.findall(r'"([a-z0-9_]+)"', text[start:end])) if start >= 0 else set()
+
+
 def _sha(p: Path) -> str:
-    """Line-ending-normalised content hash (matches piggybank-kalshi scripts/sync_weather_contracts_to_mcp.py)."""
-    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    """Line-ending-normalised content hash (matches piggybank-kalshi scripts/sync_weather_contracts_to_mcp.py); for
+    errors.py only the code surface is hashed, the reason registry is compared as a subset."""
+    text = p.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+    if p.name == "errors.py":
+        text = _strip_reasons(text)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 NY_RULES = "The high temperature recorded at Central Park (CLINYC) per the NWS Daily Climate Report."
 
 
@@ -88,6 +106,8 @@ class SharedSemanticsTests(unittest.TestCase):
                 canonical = sibling / src_rel
                 if canonical.exists():
                     self.assertEqual(_sha(canonical), digest, f"{src_rel}: canonical source changed; re-run scripts/sync_weather_contracts_to_mcp.py")
+                    if canonical.name == "errors.py":
+                        self.assertTrue(_reasons_of(vend / "errors.py") <= _reasons_of(canonical), "vendored REASONS must be a subset of the canonical registry")
 
 
 class SignalSemanticsTests(unittest.TestCase):

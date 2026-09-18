@@ -83,6 +83,13 @@ REASONS: frozenset[str] = frozenset({
     "risk_cash_floor", "risk_additional_debit_cap", "risk_worst_case_loss_cap", "risk_event_cluster_cap", "risk_unhedged_leg_cap",
     "risk_orders_per_day_cap", "risk_reservation_duplicate", "risk_journal_unreadable", "risk_request_invalid",
     "risk_fill_after_release", "risk_fill_exceeds_reservation", "risk_unknown_submission",
+    # standing-policy verifier (WP-01) refusals surfaced by the authority; parameterised codes register their base
+    "policy_shape_invalid", "policy_field_missing", "policy_schema_version_invalid", "policy_is_template", "policy_id_invalid",
+    "policy_generation_invalid", "policy_unsigned", "policy_signature_block_invalid", "policy_signature_alg_unsupported", "policy_key_unknown",
+    "policy_signature_invalid", "policy_revoked", "policy_generation_superseded", "policy_validity_window_invalid", "policy_not_yet_valid",
+    "policy_expired", "policy_disabled", "policy_mode_invalid", "policy_mode_not_live", "policy_venue_mismatch", "policy_environment_mismatch",
+    "policy_account_mismatch", "policy_actions_invalid", "policy_action_unknown", "policy_action_not_allowed", "policy_strategy_hashes_invalid",
+    "policy_no_strategy_bound", "policy_strategy_not_allowed", "policy_owner_approval_ref_missing", "policy_budget_invalid", "policy_zero_budget",
     # weather contract resolver (WP-11)
     "weather_series_unknown", "weather_station_rule_mismatch", "weather_forecast_vintage_missing",
     "weather_report_not_final", "weather_report_product_mismatch",
