@@ -225,6 +225,13 @@ class RoundTwoPins(unittest.TestCase):
         self.assertNotIn("calibrated", (root / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertNotIn("calibration, formatting", (root / "README.md").read_text(encoding="utf-8"))
         card = (root / "docs/MODEL_CARD.md").read_text(encoding="utf-8")
+        # round-4 review F6: the card's per-city sigma / bias table IS the code's CITIES table (a docs-vs-code drift channel closed)
+        import re as _re
+        rows = {m.group(1): (m.group(2), float(m.group(3)), float(m.group(4))) for m in _re.finditer(r"^\| (\w+) \| (KX\w+) \| (-?[\d.]+) \| (-?[\d.]+) \|$", card, flags=_re.M)}
+        from weather_edge_mcp.core import CITIES
+        self.assertEqual(set(rows), set(CITIES))
+        for key, (series, sigma, bias) in rows.items():
+            self.assertEqual((series, sigma, bias), (CITIES[key].kalshi_series, CITIES[key].sigma, CITIES[key].forecast_bias), key)
         for retracted in ("exact for a FOK", "an upper bound for a better fill, ", "fee rises with price"):   # round-2 D3-R2 / round-3 D3-R3 retractions
             self.assertNotIn(retracted, card)
         self.assertIn("NOT an upper bound for a better fill", card)
