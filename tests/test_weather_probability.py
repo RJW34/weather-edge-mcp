@@ -224,4 +224,9 @@ class RoundTwoPins(unittest.TestCase):
                 self.assertTrue(any(k in before for k in ("not ", "never ", "no ", "nothing ", "stand-in", "instead of", "rather than")), f"{rel}: 'calibrat' without a negation: ...{before!r}")
         self.assertNotIn("calibrated", (root / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertNotIn("calibration, formatting", (root / "README.md").read_text(encoding="utf-8"))
+        card = (root / "docs/MODEL_CARD.md").read_text(encoding="utf-8")
+        for retracted in ("exact for a FOK", "an upper bound for a better fill, ", "fee rises with price"):   # round-2 D3-R2 / round-3 D3-R3 retractions
+            self.assertNotIn(retracted, card)
+        self.assertIn("NOT an upper bound for a better fill", card)
+        self.assertIn("never falls as the price rises", card)
 

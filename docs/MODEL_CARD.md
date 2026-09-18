@@ -27,8 +27,9 @@ inclusivity from the vendored registry and the rules text), a typed `Probability
 and a two-sided valuation of the QUOTES: buy YES at the executable ask and buy NO at the complement of the YES bid, the
 venue taker fee (round-up-to-cent 0.07 x p x (1 - p), the WP-05 decision-side formula) computed at the DECISION-TIME executable
 price, the fill-or-kill limit: rounding up to the cent is a deliberate over-estimate of what the venue charges (to 1/100 cent), and
-because 0.07 p (1 - p) peaks at p = 0.5 the fee is NOT an upper bound for a better fill; the ev at the limit is the lower bound (price +
-fee rises with price), displayed depth against one contract, a
+because 0.07 p (1 - p) peaks at p = 0.5 the fee is NOT an upper bound for a better fill; the ev at the limit is the lower bound (at the
+whole-cent grid Kalshi quotes, price + fee never falls as the price rises; one step, 0.82 to 0.83 for one contract, is flat), displayed
+depth against one contract, a
 minimum ev of 0.02 per contract after the fee (`min_edge`, the private lane's default) and a `recommendation` of `yes`, `no` or
 `no_trade` with its reason (a bid at or above the ask is `crossed_book`, refused as a quote data failure). The midpoint is reported
 for display only and is never used as edge. The former `STRONG` / `GOOD` / `MARGINAL` verdicts are gone.
