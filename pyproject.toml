@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "weather-edge-mcp"
 version = "0.3.0"
-description = "MCP server for calibrated Kalshi weather-market signals."
+description = "MCP server: typed baseline probability estimates and executable-price valuations for Kalshi weather markets."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

@@ -92,7 +92,7 @@ docker run --rm weather-edge-mcp --help
 
 ```text
 src/weather_edge_mcp/
-  core.py        # forecasting, market fetches, calibration, formatting
+  core.py        # forecast and market fetches, typed estimates and executable-price valuations, formatting
   mcp_server.py  # MCP tools
   web_app.py     # optional FastAPI surface
   cli.py         # command-line entrypoint

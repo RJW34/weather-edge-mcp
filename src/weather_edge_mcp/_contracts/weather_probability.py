@@ -27,6 +27,9 @@ SCHEMA_VERSION = "weather-probability-1"
 KALSHI_GENERAL_TAKER_FEE_RATE = Decimal("0.07")     # scripts/kalshi_fee_model.GENERAL_FEE_RATE (WP-05 owns the number); used for the display valuation only
 SUPPORT_SIGMAS = 8                                   # integers within +- 8 sigma of the mean carry the mass; the tails fold into the end integers
 FIXED_SIGMA_LIMITATION = "the error distribution is a fixed Gaussian (sigma, bias) baseline ASSUMPTION, not a fitted or evaluated calibration"
+MIN_TRAIN_ROWS = 20                                  # below this many labelled training station-days a fitted estimate is not to be relied on (round-1 review D2)
+FITTED_LIMITATION = "the error distribution was fitted on labelled training station-days; the interval is the training sample's Wilson interval, a stand-in for a calibration interval until real outcomes are scored"
+SMALL_SAMPLE_LIMITATION = f"training sample below {MIN_TRAIN_ROWS} station-days: the estimate is not to be relied on"
 
 
 def ncdf(x: float) -> float:
@@ -103,13 +106,21 @@ def condition_on_running_maximum(dist: Distribution, running_max: Decimal | floa
     ``basis_miss_rate`` is a recorded assumption until measured against official reports."""
     if not (0.0 <= basis_miss_rate <= 1.0):
         raise ContractError("payload_field_invalid", f"basis_miss_rate {basis_miss_rate} outside [0, 1]")
-    floor_value = float(Decimal(str(running_max)) - Decimal(str(allowance)))
+    rm, al = Decimal(str(running_max)), Decimal(str(allowance))
+    if not rm.is_finite() or not al.is_finite() or al < ZERO:
+        raise ContractError("payload_field_invalid", f"running_max {running_max} / allowance {allowance}: the allowance must be a finite non-negative width (round-1 review D6)")
+    floor_value = float(rm - al)
+    lo, hi = dist.support()
+    if floor_value > hi:
+        raise ContractError("payload_field_invalid", f"the running maximum floor {floor_value} lies above the distribution's support [{lo}, {hi}]: conditioning would remove every mass point")
     weighted = {k: (p if k >= floor_value else p * basis_miss_rate) for k, p in dist.pmf.items()}
     total = sum(weighted.values())
     if total <= 0.0:
         raise ContractError("payload_field_invalid", "conditioning removed every mass point; the running maximum lies outside the support")
-    cond = {"running_max": format(Decimal(str(running_max)), "f"), "allowance": format(Decimal(str(allowance)), "f"), "floor": floor_value, "basis_miss_rate": basis_miss_rate,
-            "mass_below_floor_before": round(sum(p for k, p in dist.pmf.items() if k < floor_value), 8)}
+    no_effect = floor_value <= lo
+    cond = {"running_max": format(rm, "f"), "allowance": format(al, "f"), "floor": floor_value, "basis_miss_rate": basis_miss_rate,
+            "mass_below_floor_before": round(sum(p for k, p in dist.pmf.items() if k < floor_value), 8),
+            "no_effect": no_effect}                      # the floor at or below the support: the running maximum adds nothing the distribution did not already hold (round-1 review D4)
     return Distribution({k: v / total for k, v in weighted.items()}, dist.mean, dist.sigma, dist.model_id + "+running_max", {**dist.conditioning, **cond})
 
 
@@ -151,6 +162,11 @@ def two_sided_value(p_yes: float, *, yes_bid: Decimal | None, yes_ask: Decimal |
     out: dict[str, Any] = {"p_yes": round(p_yes, 6), "buy_yes": None, "buy_no": None, "recommendation": "no_trade", "reason": "no_quote"}
     c = Decimal(str(contracts))
     legs = []
+    if not (0.0 <= p_yes <= 1.0) or c <= ZERO:
+        raise ContractError("payload_field_invalid", f"p_yes {p_yes} must lie in [0, 1] and contracts {contracts} must be positive")
+    if yes_bid is not None and yes_ask is not None and yes_bid >= yes_ask:
+        out["reason"] = "crossed_book"                  # a bid at or above the ask is not an executable two-sided quote: a data anomaly, never an edge (round-1 review D8)
+        return out
     if yes_ask is not None and ZERO < yes_ask < ONE:
         fee = taker_fee(yes_ask, c, fee_rate)
         ev = (Decimal(str(p_yes)) * (ONE - yes_ask) - (ONE - Decimal(str(p_yes))) * yes_ask) * c - fee
@@ -225,8 +241,14 @@ def estimate_from_distribution(dist: Distribution, bounds: Bounds, *, market_id:
     lim = list(limitations)
     if n_train is None:
         lim.append(FIXED_SIGMA_LIMITATION)
+    else:
+        lim.append(FITTED_LIMITATION)                # a fitted estimate names what it rests on too (round-1 review D3)
+        if n_train < MIN_TRAIN_ROWS:
+            lim.append(SMALL_SAMPLE_LIMITATION)
     if dist.conditioning:
         lim.append("same-day conditioning on a provisional running maximum with an assumed basis miss rate; the provisional value is evidence, not the final report")
+        if dist.conditioning.get("no_effect"):
+            lim.append("the running maximum lay at or below the distribution's support: the same-day conditioning changed nothing")
     return ProbabilityEstimate(SCHEMA_VERSION, "ok", market_id, p, (lo, hi), basis, n_train, dist.model_id, model_version, model_sha256, dist.sha256,
                                dict(features), generated_at.astimezone(timezone.utc), None if expires_at is None else expires_at.astimezone(timezone.utc),
                                dict(provenance), tuple(dict.fromkeys(lim)))

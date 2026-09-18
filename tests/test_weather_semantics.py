@@ -104,6 +104,9 @@ class SharedSemanticsTests(unittest.TestCase):
         # comparison is skipped with the reason stated, never run against an older registry (the piggybank-side --check is the gate then).
         import os
         sibling = Path(os.environ["WEATHER_EDGE_CANONICAL_ROOT"]) if os.environ.get("WEATHER_EDGE_CANONICAL_ROOT") else ROOT.parent / "piggybank-kalshi"
+        if not sibling.exists():
+            # no canonical checkout to compare against: the comparison is SKIPPED with the reason, never passed vacuously (round-1 review D15)
+            self.skipTest(f"no canonical checkout at {sibling}; set WEATHER_EDGE_CANONICAL_ROOT to check the vendored copies against one")
         if sibling.exists():
             missing = [src_rel for src_rel in manifest["sources"] if not (sibling / src_rel).exists()]
             if missing and not os.environ.get("WEATHER_EDGE_CANONICAL_ROOT"):

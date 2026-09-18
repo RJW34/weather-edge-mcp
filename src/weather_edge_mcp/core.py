@@ -46,6 +46,7 @@ MODEL_ID = "fixed_gaussian"
 MODEL_VERSION = "1"
 RUNNING_MAX_ALLOWANCE_F = Decimal("0.5")     # provisional METAR/ASOS rounding allowance (assumption; WP-13 records it the same way)
 BASIS_MISS_RATE = 0.05                       # probability the official report disagrees with the provisional running maximum (assumption until measured)
+MIN_EDGE = Decimal("0.02")                   # a recommendation needs at least this ev per contract after the fee at the executable price (the private lane's default; round-1 review D9)
 
 
 @dataclass(frozen=True)
@@ -255,9 +256,12 @@ def build_signals(cfg: CityConfig, forecast: dict[str, Any], markets: list[dict[
                                             generated_at=now, expires_at=contract.window.end_utc,
                                             provenance={"forecast_source": "NWS gridpoint forecast (api.weather.gov)", "contract": contract.to_dict(), "city": cfg.key},
                                             limitations=limitations)
-        valuation = WP.two_sided_value(est.p_yes or 0.0, yes_bid=yes_bid, yes_ask=yes_ask, yes_bid_size=yes_bid_size, yes_ask_size=yes_ask_size, fee_rate=KALSHI_TAKER_FEE_RATE)
+        valuation = WP.two_sided_value(est.p_yes or 0.0, yes_bid=yes_bid, yes_ask=yes_ask, yes_bid_size=yes_bid_size, yes_ask_size=yes_ask_size, fee_rate=KALSHI_TAKER_FEE_RATE, min_edge=MIN_EDGE)
         if valuation["reason"] == "no_quote":
             refused.append({"ticker": ticker, "reason": "snapshot_depth_missing", "detail": "no executable bid or ask quote", "probability": est.to_dict()})
+            continue
+        if valuation["reason"] == "crossed_book":
+            refused.append({"ticker": ticker, "reason": "quote_data_failure", "detail": "the bid is at or above the ask: not an executable two-sided quote", "probability": est.to_dict()})
             continue
         mid_price = None if yes_bid is None or yes_ask is None else float((yes_bid + yes_ask) / 2)
         best = valuation["buy_yes" if valuation["recommendation"] == "yes" else "buy_no"] if valuation["recommendation"] != "no_trade" else None
@@ -286,7 +290,8 @@ def build_signals(cfg: CityConfig, forecast: dict[str, Any], markets: list[dict[
         })
     signals.sort(key=lambda s: (s["best_ev_cents"] is None, -(s["best_ev_cents"] or 0.0)))
     return {"city": cfg.key, "city_label": cfg.label, "station": cfg.station, "status": "ok", "model": {"model_id": MODEL_ID, "version": MODEL_VERSION, "model_sha256": msha,
-            "kind": "fixed-Gaussian BASELINE (sigma/bias are assumptions, not fitted or evaluated calibration)", "running_max_f": None if running_max_f is None else float(running_max_f)},
+            "kind": "fixed-Gaussian BASELINE (sigma/bias are assumptions, not fitted or evaluated calibration)", "running_max_f": None if running_max_f is None else float(running_max_f),
+            "min_edge": format(MIN_EDGE, "f")},
             "forecast": {"generated_at": forecast.get("generated_at"), "received_at": forecast.get("received_at"), "periods": len(periods)},
             "signals": signals, "refused": refused, "generated_at": now.isoformat()}
 

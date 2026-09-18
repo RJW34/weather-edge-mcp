@@ -65,7 +65,7 @@
    "expect": {
     "buy_no_ev": "-0.327261",
     "buy_yes_ev": "0.257261",
-    "distribution_sha256": "44d827d4f976dbcea62b7941f1a67a511aefc20b5468bc267090907e456582eb",
+    "distribution_sha256": "19d5c77f3aa0acc630e79d754ed7057e36c2b6c92adf6295cbe6a1408d9ffd44",
     "p_yes": 0.857261,
     "reason": "ok",
     "recommendation": "yes"

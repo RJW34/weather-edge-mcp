@@ -172,3 +172,41 @@ class TypedEstimateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RoundTwoPins(unittest.TestCase):
+    """round-1 review D9: the public valuation uses the private lane's edge floor (0.02 after the fee), never 0; D8: a crossed book is refused."""
+
+    def setUp(self):
+        self.cfg = core.CITIES["nyc"]
+        self.forecast = {"periods": periods(), "generated_at": "2026-09-18T08:00:00Z", "received_at": "2026-09-18T08:05:00Z"}
+        self.now = datetime(2026, 9, 18, 9, 0, tzinfo=timezone.utc)
+
+    def test_the_edge_floor_is_the_private_lanes_and_is_reported(self):
+        self.assertEqual(core.MIN_EDGE, D("0.02"))
+        out = core.build_signals(self.cfg, self.forecast, [market(yes_bid_dollars="0.05", yes_ask_dollars="0.10", yes_ask_size_fp="10")], now=self.now)
+        self.assertEqual(out["model"]["min_edge"], "0.02")
+        deep = out["signals"][0]
+        self.assertEqual(deep["recommendation"], "yes")
+        # the same market priced so that the better side's ev is positive but under the floor: no_trade, never a recommendation
+        p = deep["probability"]["p_yes"]
+        # find an ask a cent under the fee-inclusive breakeven + 0.02: ev = p(1-a) - (1-p)a - fee(a) = p - a - fee(a); choose a with 0 < p - a - fee(a) < 0.02
+        target = None
+        for cents in range(1, 99):
+            a = D(cents) / D(100)
+            ev = D(str(p)) - a - WP.taker_fee(a)
+            if D("0") < ev < D("0.02"):
+                target = a
+                break
+        self.assertIsNotNone(target)
+        under = core.build_signals(self.cfg, self.forecast, [market(yes_bid_dollars=format(target - D("0.01"), "f"), yes_ask_dollars=format(target, "f"), yes_ask_size_fp="10")], now=self.now)["signals"][0]
+        self.assertEqual(under["recommendation"], "no_trade")
+        self.assertEqual(under["valuation"]["reason"], "no_positive_ev_at_executable_prices")
+        self.assertGreater(D(under["valuation"]["buy_yes"]["ev"]), D("0"))
+
+    def test_a_crossed_book_is_refused_as_a_quote_data_failure(self):
+        out = core.build_signals(self.cfg, self.forecast, [market(yes_bid_dollars="0.50", yes_ask_dollars="0.45")], now=self.now)
+        self.assertEqual(out["signals"], [])
+        self.assertEqual(out["refused"][0]["reason"], "quote_data_failure")
+        self.assertIn("bid is at or above the ask", out["refused"][0]["detail"])
+
