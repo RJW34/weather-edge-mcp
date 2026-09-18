@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from .core import CACHE_TTL, CITIES, compute_signals
 
 logger = logging.getLogger(__name__)
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 WALLET_ADDRESS = os.environ.get("X402_WALLET", "0x1D61dB3cB15472D7aec995Da956A7cDF022a29e7")
 PRICE_PER_CALL = os.environ.get("X402_PRICE", "$0.01")
 NETWORK = os.environ.get("X402_NETWORK", "eip155:84532")
@@ -56,7 +56,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Weather Edge API",
         version=VERSION,
-        description="Calibrated weather signals for Kalshi prediction markets.",
+        description="Typed baseline probability estimates and executable-price valuations for Kalshi weather markets (not a claim of edge).",
     )
     x402_active, middleware_fn = build_x402_middleware()
 
@@ -69,7 +69,7 @@ def create_app() -> FastAPI:
     async def home():
         return HTMLResponse(
             "<h1>Weather Edge</h1>"
-            "<p>Calibrated weather prediction signals for Kalshi markets.</p>"
+            "<p>Typed baseline probability estimates for Kalshi weather markets: sigma/bias are stated assumptions, not fitted calibration.</p>"
             "<p><a href='/api/health'>Health</a> | <a href='/dashboard'>Dashboard</a> | <a href='/docs'>API Docs</a></p>"
         )
 
@@ -108,8 +108,11 @@ def create_app() -> FastAPI:
         for city_key, cfg in CITIES.items():
             try:
                 data = await compute_signals(city_key)
-                strong = len([signal for signal in data.get("signals", []) if signal.get("verdict") == "STRONG"])
-                summary.append(f"<li><b>{cfg.label}</b>: {strong} STRONG / {len(data.get('signals', []))} total</li>")
+                if data.get("status") == "unavailable":
+                    summary.append(f"<li><b>{cfg.label}</b>: unavailable ({data.get('reason')})</li>")
+                    continue
+                actionable = len([signal for signal in data.get("signals", []) if signal.get("recommendation") != "no_trade"])
+                summary.append(f"<li><b>{cfg.label}</b>: {actionable} with a positive executable-price valuation / {len(data.get('signals', []))} priced (baseline model)</li>")
             except Exception:
                 summary.append(f"<li><b>{cfg.label}</b>: error</li>")
         return HTMLResponse(

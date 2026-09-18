@@ -90,6 +90,11 @@ REASONS: frozenset[str] = frozenset({
     "policy_expired", "policy_disabled", "policy_mode_invalid", "policy_mode_not_live", "policy_venue_mismatch", "policy_environment_mismatch",
     "policy_account_mismatch", "policy_actions_invalid", "policy_action_unknown", "policy_action_not_allowed", "policy_strategy_hashes_invalid",
     "policy_no_strategy_bound", "policy_strategy_not_allowed", "policy_owner_approval_ref_missing", "policy_budget_invalid", "policy_zero_budget",
+    # order lifecycle (WP-07)
+    "price_drift_exceeds_approved", "order_submit_uncertain", "order_not_at_venue", "order_log_unreadable",
+    "duplicate_live_order_open", "order_resurrected", "fill_price_worse_than_limit", "ledger_namespace_mismatch", "account_ref_mismatch", "order_unconfirmed_past_watch", "order_closed_unconfirmed", "order_fills_query_failed",
+    # parity harness (WP-08): a record whose payload or header is not exactly-typed JSON has no identity
+    "payload_not_json_native",
     # weather contract resolver (WP-11)
     "weather_series_unknown", "weather_station_rule_mismatch", "weather_forecast_vintage_missing",
     "weather_report_not_final", "weather_report_product_mismatch",

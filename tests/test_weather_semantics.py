@@ -21,6 +21,7 @@ if str(SRC) not in sys.path:
 from weather_edge_mcp import core  # noqa: E402
 from weather_edge_mcp._contracts import weather as W  # noqa: E402
 from weather_edge_mcp._contracts.errors import ContractError  # noqa: E402
+from weather_edge_mcp._contracts import weather_probability as W_PROB  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "weather_semantic_cases.json"
 
@@ -95,19 +96,24 @@ class SharedSemanticsTests(unittest.TestCase):
         self.assertIn("copytrade/contracts/weather.py", manifest["sources"])
         for src_rel, digest in manifest["sources"].items():
             name = Path(src_rel).name
-            local = vend / name if not src_rel.startswith("tests/") else FIXTURE
-            if not local.exists() and name == "semantic_cases.json":
-                local = FIXTURE
+            local = vend / name if not src_rel.startswith("tests/") else ROOT / "tests" / "fixtures" / f"weather_{name}"   # tests/fixtures/weather/<x>.json -> tests/fixtures/weather_<x>.json
             self.assertTrue(local.exists(), local)
             self.assertEqual(_sha(local), digest, f"vendored {name} drifted from the manifest")
-        sibling = ROOT.parent / "piggybank-kalshi"
+        # the canonical checkout: WEATHER_EDGE_CANONICAL_ROOT when set (a strict check against a named checkout), else the sibling
+        # piggybank-kalshi. A sibling that PREDATES the vendored set (it lacks a vendored source file) is not canonical for it: the
+        # comparison is skipped with the reason stated, never run against an older registry (the piggybank-side --check is the gate then).
+        import os
+        sibling = Path(os.environ["WEATHER_EDGE_CANONICAL_ROOT"]) if os.environ.get("WEATHER_EDGE_CANONICAL_ROOT") else ROOT.parent / "piggybank-kalshi"
         if sibling.exists():
+            missing = [src_rel for src_rel in manifest["sources"] if not (sibling / src_rel).exists()]
+            if missing and not os.environ.get("WEATHER_EDGE_CANONICAL_ROOT"):
+                self.skipTest(f"sibling checkout {sibling} predates the vendored set (missing {missing}); set WEATHER_EDGE_CANONICAL_ROOT to check strictly")
             for src_rel, digest in manifest["sources"].items():
                 canonical = sibling / src_rel
-                if canonical.exists():
-                    self.assertEqual(_sha(canonical), digest, f"{src_rel}: canonical source changed; re-run scripts/sync_weather_contracts_to_mcp.py")
-                    if canonical.name == "errors.py":
-                        self.assertTrue(_reasons_of(vend / "errors.py") <= _reasons_of(canonical), "vendored REASONS must be a subset of the canonical registry")
+                self.assertTrue(canonical.exists(), f"{src_rel} missing from the canonical checkout {sibling}")
+                self.assertEqual(_sha(canonical), digest, f"{src_rel}: canonical source changed; re-run scripts/sync_weather_contracts_to_mcp.py")
+                if canonical.name == "errors.py":
+                    self.assertTrue(_reasons_of(vend / "errors.py") <= _reasons_of(canonical), "vendored REASONS must be a subset of the canonical registry")
 
 
 class SignalSemanticsTests(unittest.TestCase):
@@ -173,10 +179,12 @@ class SignalSemanticsTests(unittest.TestCase):
     def test_net_ev_uses_the_executable_ask(self):
         out = core.build_signals(self.cfg, self.forecast, [market(yes_bid_dollars="0.10", yes_ask_dollars="0.90")], now=self.now)
         s = out["signals"][0]
-        p = s["nws_prob"] / 100
-        expected = p * 0.10 - (1 - p) * 0.90 - core.KALSHI_TAKER_FEE_RATE * 0.90 * 0.10
-        self.assertAlmostEqual(s["net_ev_cents"], expected * 100, delta=0.15)   # nws_prob is reported to 0.1 pt
-        self.assertEqual(s["verdict"], "")
+        p = D(str(s["probability"]["p_yes"]))
+        fee = W_PROB.taker_fee(D("0.90"))
+        expected = (p * D("0.10") - (D("1") - p) * D("0.90") - fee).quantize(D("0.000001"))
+        self.assertEqual(D(s["valuation"]["buy_yes"]["ev"]), expected)                       # buy YES at the ASK, the venue fee rounded up to the cent
+        self.assertEqual(s["recommendation"], "no_trade")
+        self.assertNotIn("verdict", s)
 
     def test_formatting_reports_refusals(self):
         out = core.build_signals(self.cfg, self.forecast, [market(rules_primary="Chicago Midway CLIMDW")], now=self.now)

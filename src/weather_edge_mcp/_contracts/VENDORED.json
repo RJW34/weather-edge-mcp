@@ -7,7 +7,9 @@
     "copytrade/contracts/timeconv.py": "946eb4af8b941198e6a36353c31ff5fe65cd7d6682d360c6b5b37d68909f0197",
     "copytrade/contracts/contract_spec.py": "2cfb36ac728c2bad0c1a40b64a9db8302205f5fdd84c40b72584ea0edf9575f2",
     "copytrade/contracts/weather.py": "3b112b578d49dba1add42b2a07df0de4bfd6cd0454636abd3a7197f641282018",
+    "copytrade/contracts/weather_probability.py": "06dfc253de33f1b9a6123192c0a01c0a4dcfa32f622b00ba4339afc8b2ce7422",
     "config/weather_series.json": "aa51c5f694d94c68f7ec41fd90f2b1dd309a4862c1e6d8d402a6f0e1d0a23c1a",
-    "tests/fixtures/weather/semantic_cases.json": "c688b987e446d019dff05c766c27eb6be0de1d7c0093a8d911d1021ebefc1458"
+    "tests/fixtures/weather/semantic_cases.json": "c688b987e446d019dff05c766c27eb6be0de1d7c0093a8d911d1021ebefc1458",
+    "tests/fixtures/weather/probability_cases.json": "c958b771171167ca0bc75a78d1bc7a007fe6f6277ae0ec8eab2a0e969e8ba69e"
   }
 }
