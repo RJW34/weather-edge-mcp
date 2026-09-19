@@ -77,7 +77,19 @@ Routes:
 - `/dashboard`
 - `/subscribe`
 
-If the optional `x402` stack is installed and configured, the paid routes can be gated there. MCP stdio mode stays clean and side-effect free.
+The `x402` payment gate is **off** unless `X402_ENABLED=1` is set. If it is enabled and cannot start, the gated routes answer `503 payment_gate_unavailable`; they are never
+served free by accident. MCP stdio mode stays clean and side-effect free.
+
+### Private product surface (`/v1`)
+
+For a hosted, access-controlled deployment the app can be created with an injected `ProductService` and `WebhookProcessor` (`weather_edge_mcp.product`):
+API keys (stored only as salted digests), entitlements with a call quota and a validity window, per-user rate limiting, a request audit that never records a key,
+per-user caches, and refusal of stale or undated data (a refused request is never charged). Routes: `GET /v1/signals?city=`, `GET /v1/usage`,
+`POST /v1/webhooks/payment`. Without an injected service they answer `503 product_not_configured`.
+
+The only payment provider in this repository is a **local test provider** (`FakePaymentProvider`): it exercises the contract (signed webhooks, replay
+protection, refunds, revocations) and every entitlement it creates is labelled `simulated`. No real provider is integrated and no payment has been accepted.
+See [docs/PRODUCT.md](docs/PRODUCT.md) for the error table, the status of data rights, and what is and is not validated.
 
 ## Docker
 
@@ -95,6 +107,7 @@ src/weather_edge_mcp/
   core.py        # forecast and market fetches, typed estimates and executable-price valuations, formatting
   mcp_server.py  # MCP tools
   web_app.py     # optional FastAPI surface
+  product/       # access control, entitlements, the payment contract (local test provider), the delivery service
   cli.py         # command-line entrypoint
 ```
 
