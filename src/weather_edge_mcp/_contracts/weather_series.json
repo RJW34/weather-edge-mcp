@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "note": "Weather series -> settlement station/product/source/zone/day convention. provenance=reported means taken from the repository's own tables (scripts/weather_lockin_observer.py CITIES, weather-edge-mcp CITIES) and S09 (Kalshi help: daily high/low settle on the final NWS Daily Climate Report in LOCAL STANDARD TIME; hourly markets settle on The Weather Company at the ICAO station named in the rules). rules_match lists ALIASES of one station (CLI code, ICAO, NWS product URL issuedby=, plain name); at least one must appear in the market's rules material (rules_primary/rules_secondary/settlement_sources) when it is supplied; a mismatch refuses. These aliases are checked against each market's own rules text when it is supplied; a mismatch refuses. Mark an entry provenance=verified only after the rules text of a live market was hashed and matched (WP-11 evidence). A series with station_candidates refuses until the rules text names exactly one candidate.",
+  "note": "Weather series -> settlement station/product/source/zone/day convention. 2026-10-08 (verified against LIVE rules text by scripts/verify_weather_rules.py, hash in rules_verified): DAILY highs/lows settle on the maximum/minimum 'recorded at <city> (CLI<site>) ... according to The Weather Company' -- NOT the NWS Daily Climate Report this registry previously stated. HOURLY temperature markets (KXTEMP*H) settle on Synoptic Data under the Kalshi Weather Index Methodology (a weighted multi-station city index, docs /live_data/weather/{city}); they are NOT in this registry and must not be priced with a single-station model. day_convention LOCAL_STANDARD_DAY is the CLI convention and is UNVERIFIED for The Weather Company's daily value: the live rules no longer state a time window (open experiment). rules_match lists ALIASES of one station; at least one must appear in the market's rules text or the resolver refuses. A series with station_candidates refuses until the rules text names exactly one candidate.",
   "series": [
     {
       "series": "KXHIGHNY",
       "product": "daily_high",
       "station_id": "KNYC",
       "station_label": "New York Central Park (CLI NYC)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/New_York",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -16,47 +16,43 @@
         "issuedby=nyc",
         "knyc"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "b3adf3092bb36f006be99266db036454f417083e420de3796dc777f7a1404ded",
+        "ticker": "KXHIGHNY-26OCT08-T79",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHCHI",
       "product": "daily_high",
-      "station_id": "UNRESOLVED",
+      "station_id": "KMDW",
       "station_label": "Chicago: Midway (repo tables) vs O'Hare (a plausible neighbour)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/Chicago",
       "day_convention": "LOCAL_STANDARD_DAY",
-      "rules_match": [],
-      "provenance": "conflict",
-      "station_candidates": [
-        {
-          "station_id": "KMDW",
-          "rules_match": [
-            "midway",
-            "climdw",
-            "issuedby=mdw",
-            "kmdw"
-          ]
-        },
-        {
-          "station_id": "KORD",
-          "rules_match": [
-            "o'hare",
-            "ohare",
-            "cliord",
-            "issuedby=ord",
-            "kord"
-          ]
-        }
+      "rules_match": [
+        "midway",
+        "climdw",
+        "issuedby=mdw",
+        "kmdw"
       ],
-      "notes": "Every repo table says Midway (the repo 'learned this the hard way'), but 'Chicago' alone must never select a station: the rules text has to name Midway or O'Hare."
+      "provenance": "verified",
+      "station_candidates": [],
+      "notes": "Every repo table says Midway (the repo 'learned this the hard way'), but 'Chicago' alone must never select a station: the rules text has to name Midway or O'Hare. day window under The Weather Company unverified (rules state no window; CLI convention kept).",
+      "rules_verified": {
+        "sha256": "1e92499bb78e7ea35701d614dae452591a6c38c7404e87e5f8c3c5218fd7811f",
+        "ticker": "KXHIGHCHI-26OCT08-T75",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      }
     },
     {
       "series": "KXHIGHDEN",
       "product": "daily_high",
       "station_id": "KDEN",
       "station_label": "Denver International (CLI DEN)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/Denver",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -65,14 +61,20 @@
         "issuedby=den",
         "kden"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "90d10bd38d8ff88fbb0f1bea28a5672b8ec9d21ddfb79cf9320e8414dbe9d48d",
+        "ticker": "KXHIGHDEN-26OCT08-T88",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHMIA",
       "product": "daily_high",
       "station_id": "KMIA",
       "station_label": "Miami International (CLI MIA)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/New_York",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -81,14 +83,20 @@
         "issuedby=mia",
         "kmia"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "a99b1e2e4ea07a69838b1d5ecbb29bc9949e0a5acb4871226283b8c95b8264b1",
+        "ticker": "KXHIGHMIA-26OCT08-T92",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHTSATX",
       "product": "daily_high",
       "station_id": "KSAT",
       "station_label": "San Antonio International (CLI SAT)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/Chicago",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -97,14 +105,20 @@
         "issuedby=sat",
         "ksat"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "976900edcd2b92cd7054e2ecf5b4ab98d1345087ea9bac2558f72622fde814d0",
+        "ticker": "KXHIGHTSATX-26OCT08-T93",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHPHIL",
       "product": "daily_high",
       "station_id": "KPHL",
       "station_label": "Philadelphia International (CLI PHL)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/New_York",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -113,14 +127,20 @@
         "issuedby=phl",
         "kphl"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "9f370dada0abbbea832de1a56f5deda7a4bb2d3c717cc4c2bd4f0d9569c4bd1c",
+        "ticker": "KXHIGHPHIL-26OCT08-T80",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHAUS",
       "product": "daily_high",
       "station_id": "KAUS",
       "station_label": "Austin-Bergstrom (CLI AUS)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/Chicago",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -130,14 +150,20 @@
         "issuedby=aus",
         "kaus"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "ebb5294ac1eb56e2cc9e8f0d40386c30b391b8e4ae0b94270eab029f1d2d0d19",
+        "ticker": "KXHIGHAUS-26OCT08-T93",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHTATL",
       "product": "daily_high",
       "station_id": "KATL",
       "station_label": "Atlanta Hartsfield (CLI ATL)",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/New_York",
       "day_convention": "LOCAL_STANDARD_DAY",
       "rules_match": [
@@ -146,40 +172,36 @@
         "issuedby=atl",
         "katl"
       ],
-      "provenance": "reported"
+      "provenance": "verified",
+      "rules_verified": {
+        "sha256": "45402a442153db262a1a4c35f4f441c549d41aabb8e20d9a91d5e0270d2528f9",
+        "ticker": "KXHIGHTATL-26OCT08-T89",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      },
+      "notes": "day window under The Weather Company unverified (rules state no window; CLI convention kept)."
     },
     {
       "series": "KXHIGHLAX",
       "product": "daily_high",
-      "station_id": "UNRESOLVED",
+      "station_id": "KLAX",
       "station_label": "Los Angeles: candidate stations conflict",
-      "settlement_source": "NWS Daily Climate Report",
+      "settlement_source": "The Weather Company",
       "zone": "America/Los_Angeles",
       "day_convention": "LOCAL_STANDARD_DAY",
-      "rules_match": [],
-      "provenance": "conflict",
-      "station_candidates": [
-        {
-          "station_id": "KLAX",
-          "rules_match": [
-            "los angeles international",
-            "clilax",
-            "issuedby=lax",
-            "klax"
-          ]
-        },
-        {
-          "station_id": "KCQT",
-          "rules_match": [
-            "downtown",
-            "usc",
-            "clicqt",
-            "issuedby=cqt",
-            "kcqt"
-          ]
-        }
+      "rules_match": [
+        "los angeles international",
+        "clilax",
+        "issuedby=lax",
+        "klax"
       ],
-      "notes": "The repos disagree: weather-edge-mcp labels the series 'Los Angeles Downtown' yet wires METAR KLAX; the lock-in observer wires IEM LAX; ensemble recorders use both Downtown and LAX coordinates; noaa_weather_edge names 'Los Angeles Downtown, CA'. Nothing in either repo holds the market's rules text. The station is resolved ONLY from the rules text naming exactly one candidate; without it every LA market refuses (OD-13)."
+      "provenance": "verified",
+      "station_candidates": [],
+      "notes": "The repos disagree: weather-edge-mcp labels the series 'Los Angeles Downtown' yet wires METAR KLAX; the lock-in observer wires IEM LAX; ensemble recorders use both Downtown and LAX coordinates; noaa_weather_edge names 'Los Angeles Downtown, CA'. Nothing in either repo holds the market's rules text. The station is resolved ONLY from the rules text naming exactly one candidate; without it every LA market refuses (OD-13). day window under The Weather Company unverified (rules state no window; CLI convention kept).",
+      "rules_verified": {
+        "sha256": "398a827b8b82e100d64c10c4931430dfac595cb39c60f65325f48ec4d62e19c3",
+        "ticker": "KXHIGHLAX-26OCT08-T90",
+        "checked_at": "2026-10-08T08:11:43+00:00"
+      }
     },
     {
       "series": "HIGHLA",

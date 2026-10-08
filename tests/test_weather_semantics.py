@@ -150,17 +150,21 @@ class SignalSemanticsTests(unittest.TestCase):
         self.assertEqual(reasons["KXHIGHNY-26SEP18-X"], "contract_bounds_invalid")
         self.assertEqual(reasons["KXHIGHNY-26SEP18-T98"], "contract_bounds_invalid")
 
-    def test_contested_la_station_refuses_without_rules_and_resolves_from_them(self):
+    def test_la_station_is_pinned_by_the_live_rules_and_a_different_station_refuses(self):
+        # 2026-10-08: KXHIGHLAX live rules name CLILAX (The Weather Company), so the registry pins KLAX (verified).
+        # A market whose rules named downtown instead must refuse, never be priced against the wrong station.
+        # (The contested-station mechanism itself is covered by the HIGHLA cases in the shared semantic fixture.)
         la = core.CITIES["la"]
         fc = {"periods": [dict(p, startTime=p["startTime"].replace("-04:00", "-07:00"), endTime=p["endTime"].replace("-04:00", "-07:00")) for p in periods()],
               "generated_at": "2026-09-18T08:00:00Z", "received_at": "2026-09-18T08:05:00Z"}
-        m = market(ticker="KXHIGHLAX-26SEP18-B80.5", event_ticker="KXHIGHLAX-26SEP18", yes_sub_title="80° to 81°", floor_strike=80, cap_strike=81, rules_primary=None)
+        m = market(ticker="KXHIGHLAX-26SEP18-B80.5", event_ticker="KXHIGHLAX-26SEP18", yes_sub_title="80° to 81°", floor_strike=80, cap_strike=81,
+                   rules_primary="If the maximum temperature recorded at Los Angeles (CLILAX) for Sep 18, 2026 is between 80-81 according to The Weather Company")
         out = core.build_signals(la, fc, [m], now=self.now)
-        self.assertEqual([r["reason"] for r in out["refused"]], ["contract_rules_missing"])
+        self.assertEqual(out["signals"][0]["station"], "KLAX")
+        self.assertEqual(out["signals"][0]["window_utc"][0], "2026-09-18T08:00:00+00:00")   # 00:00 PST = 08:00Z
         m["rules_primary"] = "Resolved on the NWS Daily Climate Report for Los Angeles Downtown (CLICQT)."
         out = core.build_signals(la, fc, [m], now=self.now)
-        self.assertEqual(out["signals"][0]["station"], "KCQT")
-        self.assertEqual(out["signals"][0]["window_utc"][0], "2026-09-18T08:00:00+00:00")   # 00:00 PST = 08:00Z
+        self.assertEqual([r["reason"] for r in out["refused"]], ["weather_station_rule_mismatch"])
 
     def test_probabilities_honour_inclusivity_signs_and_decimals(self):
         from weather_edge_mcp._contracts.contract_spec import Bounds

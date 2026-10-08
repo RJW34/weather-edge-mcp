@@ -142,8 +142,8 @@
     {
       "id": "la-downtown-rules-resolve-kcqt",
       "market": {
-        "ticker": "KXHIGHLAX-26SEP18-B80.5",
-        "event_ticker": "KXHIGHLAX-26SEP18",
+        "ticker": "HIGHLA-26SEP18-B80.5",
+        "event_ticker": "HIGHLA-26SEP18",
         "yes_sub_title": "80° to 81°",
         "strike_type": "between",
         "floor_strike": 80,
@@ -160,19 +160,21 @@
           "81": true,
           "82": false
         }
-      }
+      },
+      "note": "contested-station mechanism; moved to HIGHLA on 2026-10-08 (KXHIGHLAX live rules name CLILAX)"
     },
     {
       "id": "la-without-rules-text-refuses",
       "market": {
-        "ticker": "KXHIGHLAX-26SEP18-B80.5",
-        "event_ticker": "KXHIGHLAX-26SEP18",
+        "ticker": "HIGHLA-26SEP18-B80.5",
+        "event_ticker": "HIGHLA-26SEP18",
         "yes_sub_title": "80° to 81°",
         "strike_type": "between",
         "floor_strike": 80,
         "cap_strike": 81
       },
-      "expect_error": "contract_rules_missing"
+      "expect_error": "contract_rules_missing",
+      "note": "contested-station mechanism; moved to HIGHLA on 2026-10-08 (KXHIGHLAX live rules name CLILAX)"
     },
     {
       "id": "reversed-direction-label-refuses",
@@ -207,6 +209,25 @@
       },
       "rules_text": "The high temperature recorded at Central Park, New York, per the NWS Daily Climate Report.",
       "expect_error": "contract_bounds_invalid"
+    },
+    {
+      "id": "la-live-rules-resolve-klax",
+      "market": {
+        "ticker": "KXHIGHLAX-26OCT08-T90",
+        "event_ticker": "KXHIGHLAX-26OCT08",
+        "strike_type": "greater",
+        "floor_strike": 90
+      },
+      "rules_text": "If the maximum temperature recorded at Los Angeles (CLILAX) for Oct 8, 2026, is greater than 90 fahrenheit according to The Weather Company, then the market resolves to Yes.",
+      "expect": {
+        "station_id": "KLAX",
+        "window_start_utc": "2026-10-08T08:00:00+00:00",
+        "window_end_utc": "2026-10-09T08:00:00+00:00",
+        "payoff": {
+          "90": false,
+          "91": true
+        }
+      }
     }
   ]
 }
